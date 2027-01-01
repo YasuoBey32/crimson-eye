@@ -34,17 +34,20 @@ namespace CrimsonEye {
     class DeskIcon { public string Key; public Rectangle R; public bool Taken; public double Eaten; public Bitmap Shot, Patch; public List<PointF> Bites = new List<PointF>(); public List<float> BiteR = new List<float>(); }
     class Spider {
       public double X, Y, H, V, S, Timer, Cool, Burst, BurstT, Seed, Fang, Clock, BlinkT, Tx, Ty, Dx, Dy;
-      public string State; public bool Big; public Leg[] Legs; public DeskIcon Food; public int Bites;
+      public string State; public bool Big; public Leg[] Legs; public DeskIcon Food; public double Vx, Vy, Spin, Gx, Gy; public Hole Chew;
     }
+    class Hole { public double X, Y, R, Grow, Age; public double[] Edge; public Bitmap Shot; }
     class Crack { public List<PointF[]> Lines = new List<PointF[]>(); public double Age, Grow; public float S; }
     class Bit { public double X, Y, Vx, Vy, Age, Rot, Spin; public Bitmap Img; public Color C; }
 
-    static readonly double[] REST = {.55,1.12,1.92,2.6}, REACH = {3.0,2.55,2.45,3.1}, ROOT = {.5,.2,-.08,-.35};
+    static readonly double[] REST = {.55,1.12,1.92,2.6}, REACH = {3.4,2.9,2.8,3.6}, ROOT = {.5,.2,-.08,-.35};
     readonly Random rnd = new Random();
     readonly List<Spider> spiders = new List<Spider>();
     readonly List<Crack> cracks = new List<Crack>();
     readonly List<Bit> bits = new List<Bit>();
     readonly List<DeskIcon> icons = new List<DeskIcon>();
+    readonly List<Hole> holes = new List<Hole>();
+    Spider held; double heldVx, heldVy, lastMT; Point lastM;
     readonly object iconLock = new object();
     readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
     readonly Stopwatch clock = Stopwatch.StartNew();
@@ -62,7 +65,7 @@ namespace CrimsonEye {
     }
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams {
-      get { var cp = base.CreateParams; cp.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x8000000 | 0x8; return cp; }
+      get { var cp = base.CreateParams; cp.ExStyle |= 0x80000 | 0x80 | 0x8000000 | 0x8; // boyalı piksellere tıklanabilir: örümceği tutabilirsin return cp; }
     }
     void EnsureSurface() {
       if (canvas != null) return;
@@ -83,7 +86,7 @@ namespace CrimsonEye {
     }
 
     // ---------------------------------------------------------------- dış dünya
-    public void Clear() { spiders.Clear(); cracks.Clear(); bits.Clear(); grabUntil = -1;
+    public void Clear() { spiders.Clear(); cracks.Clear(); bits.Clear(); holes.Clear(); held = null; grabUntil = -1;
       lock (iconLock) { foreach (var ic in icons) { ic.Eaten = 0; ic.Taken = false; ic.Bites.Clear(); ic.BiteR.Clear(); } } }
     public void Tear(Point p, double dx, double dy, double size) {
       Start();
@@ -116,6 +119,39 @@ namespace CrimsonEye {
       EnsureSurface();
       if (!Visible) { Show(); }
       if (!timer.Enabled) { last = clock.Elapsed.TotalSeconds; timer.Start(); }
+    }
+
+    // ---------------------------------------------------------------- fareyle tut ve savur
+    protected override void OnMouseDown(MouseEventArgs e) {
+      if (e.Button != MouseButtons.Left) return;
+      var p = new Point(e.X + vs.X, e.Y + vs.Y); Spider best = null; double bd = 1e9;
+      foreach (var s in spiders) {
+        var a = Pt(s, 1.1, 0); var b = Pt(s, -2.2, 0);
+        double d = SegDist(p.X, p.Y, a.X, a.Y, b.X, b.Y);
+        if (d < s.S * 1.25 && d < bd) { bd = d; best = s; }
+      }
+      if (best == null) return;
+      held = best; best.State = "held"; best.Gx = best.X - p.X; best.Gy = best.Y - p.Y;
+      if (grabber == best) { grabber = null; grabUntil = -1; }
+      if (best.Food != null) { best.Food.Taken = false; best.Food = null; }
+      lastM = p; lastMT = t; heldVx = heldVy = 0; Capture = true;
+    }
+    protected override void OnMouseMove(MouseEventArgs e) {
+      if (held == null) return;
+      var p = new Point(e.X + vs.X, e.Y + vs.Y); double dt = Math.Max(.004, t - lastMT);
+      heldVx = heldVx * .5 + (p.X - lastM.X) / dt * .5; heldVy = heldVy * .5 + (p.Y - lastM.Y) / dt * .5;
+      lastM = p; lastMT = t;
+    }
+    protected override void OnMouseUp(MouseEventArgs e) {
+      if (held == null) return;
+      held.State = "flung"; held.Vx = heldVx; held.Vy = heldVy;
+      double sp = Math.Sqrt(heldVx * heldVx + heldVy * heldVy);
+      held.Spin = (rnd.NextDouble() < .5 ? -1 : 1) * Math.Min(25, sp / 120);
+      held = null; Capture = false;
+    }
+    static double SegDist(double px, double py, double ax, double ay, double bx, double by) {
+      double dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, u = l > 0 ? Math.Max(0, Math.Min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+      return Dist(px, py, ax + dx * u, ay + dy * u);
     }
 
     // ---------------------------------------------------------------- masaüstü ikonları (UI Automation ile yerlerini okur)
@@ -190,7 +226,9 @@ namespace CrimsonEye {
     PointF Ideal(Spider s, int side, int i, double lead) {
       double a = s.H + side * REST[i], L = REACH[i] * s.S * (1 + .05 * Math.Sin(s.Seed + i * 3));
       if (s.State == "lunge" && i == 0) { a = s.H + side * .28; L *= 1.15; }
-      if ((s.State == "eat" || s.State == "grab") && i < 2) { double w = Math.Sin(s.Clock * 24 + i * 2 + side) * .35; a = s.H + side * (.35 + w * .5); L *= .9; }
+      if (s.State == "held" || s.State == "flung") { a = s.H + side * (REST[i] + Math.Sin(s.Clock * (20 + i * 3) + i + side) * .6); L *= .8 + .3 * Math.Sin(s.Clock * 17 + i); }
+      if (s.State == "stunned") { a = s.H + side * (REST[i] * .8); L *= .45 + .08 * Math.Sin(s.Clock * 30 + i); }
+      if ((s.State == "eat" || s.State == "grab" || s.State == "chewing") && i < 2) { double w = Math.Sin(s.Clock * 24 + i * 2 + side) * .35; a = s.H + side * (.35 + w * .5); L *= .9; }
       return new PointF((float)(s.X + Math.Cos(a) * L + Math.Cos(s.H) * s.V * lead), (float)(s.Y + Math.Sin(a) * L + Math.Sin(s.H) * s.V * lead));
     }
     PointF Root(Spider s, int side, int i) {
@@ -200,6 +238,7 @@ namespace CrimsonEye {
     void Think(Spider s, double dt, Point cur) {
       s.Timer -= dt; s.Cool -= dt; s.Clock += dt;
       double dC = Dist(s.X, s.Y, cur.X, cur.Y);
+      if (s.State == "held" || s.State == "flung" || s.State == "stunned") { Physics(s, dt, cur); return; }
       switch (s.State) {
         case "escape":
           if (s.Timer <= 0) { s.State = "roam"; s.Timer = 0; }
@@ -209,7 +248,12 @@ namespace CrimsonEye {
             s.Tx = vs.X + vs.Width * (.05 + .9 * rnd.NextDouble()); s.Ty = vs.Y + vs.Height * (.05 + .9 * rnd.NextDouble()); s.Timer = 3 + rnd.NextDouble() * 5;
           }
           if (s.Cool <= 0) {
-            if (rnd.NextDouble() < .5 && PickFood(s)) { s.State = "food"; s.Timer = 14; }
+            double roll = rnd.NextDouble();
+            if (roll < .4 && PickFood(s)) { s.State = "food"; s.Timer = 14; }
+            else if (roll < .65 && holes.Count < 12) {
+              s.State = "chew"; s.Timer = 10;
+              s.Tx = vs.X + vs.Width * (.1 + .8 * rnd.NextDouble()); s.Ty = vs.Y + vs.Height * (.1 + .8 * rnd.NextDouble());
+            }
             else { s.State = "hunt"; s.Timer = 5 + rnd.NextDouble() * 5; }
           }
           break;
@@ -220,7 +264,7 @@ namespace CrimsonEye {
           break;
         case "lunge":
           s.Tx = cur.X; s.Ty = cur.Y;
-          if (dC < s.S * 1.3 && Grab && grabUntil < t) { s.State = "grab"; s.Timer = .9; grabber = s; grabUntil = t + .9; grabX = cur.X; grabY = cur.Y; }
+          if (dC < s.S * 1.3 && Grab && grabUntil < t && held == null) { s.State = "grab"; s.Timer = .9; grabber = s; grabUntil = t + .9; grabX = cur.X; grabY = cur.Y; }
           else if (s.Timer <= 0) Flee(s, cur);
           break;
         case "grab":
@@ -234,6 +278,14 @@ namespace CrimsonEye {
           s.Tx = s.Food.R.X + s.Food.R.Width / 2.0; s.Ty = s.Food.R.Y + s.Food.R.Height / 2.0;
           if (Dist(s.X, s.Y, s.Tx, s.Ty) < s.S * .9) { s.State = "eat"; s.Timer = 3.5 + rnd.NextDouble() * 2; }
           else if (s.Timer <= 0) { s.Food.Taken = false; s.Food = null; s.State = "roam"; }
+          break;
+        case "chew":
+          if (Dist(s.X, s.Y, s.Tx, s.Ty) < s.S * 1.2 || s.Timer <= 0) { s.State = "chewing"; s.Timer = 3.2 + rnd.NextDouble() * 1.5; StartHole(s); }
+          break;
+        case "chewing":
+          s.V = 0; s.H += Math.Sin(s.Clock * 8) * dt * .6;
+          if (s.Chew != null) { s.Chew.Grow = Math.Min(1, s.Chew.Grow + dt / 3); if (rnd.NextDouble() < dt * 9) Debris(s.Chew, s); }
+          if (s.Timer <= 0) { s.Chew = null; s.State = "roam"; s.Cool = 3 + rnd.NextDouble() * 4; s.Timer = 0; }
           break;
         case "eat":
           s.V = 0; s.H += Math.Sin(s.Clock * 9) * dt * .8;
@@ -256,10 +308,11 @@ namespace CrimsonEye {
       if (s.State == "escape") want = 2.4;
       if (s.State == "lunge") want = 5;
       if (s.State == "flee") want = 3;
-      if (s.State == "eat" || s.State == "grab") want = 0;
+      if (s.State == "chew") want *= 1.3;
+      if (s.State == "eat" || s.State == "grab" || s.State == "chewing") want = 0;
       double b = s.S * 5.2;
       s.V += (want * b - s.V) * Math.Min(1, dt * (want * b > s.V ? 18 : 10));
-      if (s.State != "eat") {
+      if (s.State != "eat" && s.State != "chewing") {
         double d = Math.Atan2(s.Ty - s.Y, s.Tx - s.X) - s.H; d = Math.Atan2(Math.Sin(d), Math.Cos(d));
         s.H += d * Math.Min(1, dt * (s.State == "lunge" ? 18 : 5)) + (rnd.NextDouble() - .5) * dt * 2 * s.Burst;
       }
@@ -275,11 +328,11 @@ namespace CrimsonEye {
       foreach (var l in s.Legs) {
         if (l.U < 1) { l.U = Math.Min(1, l.U + dt / dur); double e = l.U * l.U * (3 - 2 * l.U); l.Fx = l.Ox + (l.Nx - l.Ox) * e; l.Fy = l.Oy + (l.Ny - l.Oy) * e; continue; }
         var p = Ideal(s, l.Side, l.I, 0);
-        double lim = s.S * (.8 + .3 * (l.I % 2)) * (s.State == "eat" || s.State == "grab" || s.State == "lunge" ? .3 : 1);
+        double lim = s.S * (.8 + .3 * (l.I % 2)) * (s.State == "eat" || s.State == "grab" || s.State == "lunge" || s.State == "chewing" ? .3 : 1);
         if (Dist(p.X, p.Y, l.Fx, l.Fy) > lim) {
           bool busy = false;
           foreach (var m in s.Legs) if (m != l && m.U < 1 && ((m.Side == l.Side && Math.Abs(m.I - l.I) == 1) || (m.Side != l.Side && m.I == l.I))) busy = true;
-          if (!busy || s.State == "eat" || s.State == "grab") { var q = Ideal(s, l.Side, l.I, .16); l.Ox = l.Fx; l.Oy = l.Fy; l.Nx = q.X + (rnd.NextDouble() - .5) * s.S * .3; l.Ny = q.Y + (rnd.NextDouble() - .5) * s.S * .3; l.U = 0; }
+          if (!busy || s.State == "eat" || s.State == "grab" || s.State == "chewing") { var q = Ideal(s, l.Side, l.I, .16); l.Ox = l.Fx; l.Oy = l.Fy; l.Nx = q.X + (rnd.NextDouble() - .5) * s.S * .3; l.Ny = q.Y + (rnd.NextDouble() - .5) * s.S * .3; l.U = 0; }
         }
       }
       if (s.V < s.S * .6 && rnd.NextDouble() < dt * 4) {
@@ -287,8 +340,83 @@ namespace CrimsonEye {
         if (l.U >= 1) { var q = Ideal(s, l.Side, l.I, 0); l.Ox = l.Fx; l.Oy = l.Fy; l.Nx = q.X + (rnd.NextDouble() - .5) * s.S * .6; l.Ny = q.Y + (rnd.NextDouble() - .5) * s.S * .6; l.U = 0; }
       }
       s.Fang = Math.Max(0, s.Fang - dt * 1.5);
-      if (s.State == "eat" || s.State == "grab") s.Fang = .6 + .4 * Math.Sin(s.Clock * 30);
+      if (s.State == "eat" || s.State == "grab" || s.State == "chewing") s.Fang = .6 + .4 * Math.Sin(s.Clock * 30);
       s.BlinkT -= dt; if (s.BlinkT < -.1) s.BlinkT = 2 + rnd.NextDouble() * 5;
+    }
+    void Physics(Spider s, double dt, Point cur) {
+      s.Clock += dt;
+      if (s.State == "held") {
+        double tx = cur.X + s.Gx, ty = cur.Y + s.Gy, k = Math.Min(1, dt * 25);
+        s.X += (tx - s.X) * k; s.Y += (ty - s.Y) * k; s.Gx *= Math.Exp(-dt * 2); s.Gy *= Math.Exp(-dt * 2);
+        s.H += Math.Sin(s.Clock * 11) * dt * 2.5; s.Fang = 1; s.V = 0;
+      } else if (s.State == "flung") {
+        s.X += s.Vx * dt; s.Y += s.Vy * dt; s.H += s.Spin * dt;
+        double f = Math.Exp(-dt * 1.6); s.Vx *= f; s.Vy *= f; s.Spin *= Math.Exp(-dt * 1.2);
+        double sp = Math.Sqrt(s.Vx * s.Vx + s.Vy * s.Vy), m = s.S * 1.5;
+        bool hit = false;
+        if (s.X < vs.Left + m) { s.X = vs.Left + m; s.Vx = Math.Abs(s.Vx) * .45; hit = true; }
+        if (s.X > vs.Right - m) { s.X = vs.Right - m; s.Vx = -Math.Abs(s.Vx) * .45; hit = true; }
+        if (s.Y < vs.Top + m) { s.Y = vs.Top + m; s.Vy = Math.Abs(s.Vy) * .45; hit = true; }
+        if (s.Y > vs.Bottom - m) { s.Y = vs.Bottom - m; s.Vy = -Math.Abs(s.Vy) * .45; hit = true; }
+        if (hit && sp > 700) {
+          // ekranın kenarına çarptı: cam çatlar
+          var c = new Crack(); c.S = (float)s.S;
+          for (int k = 0; k < 6; k++) GrowCrack(c, s.X, s.Y, rnd.NextDouble() * Math.PI * 2, s.S * (1.5 + 2.5 * rnd.NextDouble()), 1);
+          cracks.Add(c); s.Spin += (rnd.NextDouble() - .5) * 20;
+        }
+        if (sp < s.S * 1.5) { s.State = "stunned"; s.Timer = 1.4 + rnd.NextDouble(); }
+      } else {
+        s.Timer -= dt; s.V = 0; s.H += Math.Sin(s.Clock * 25) * dt * .4;
+        if (s.Timer <= 0) { Flee(s, cur); s.Cool = 3 + rnd.NextDouble() * 3; }
+      }
+      foreach (var l in s.Legs) {
+        if (l.U < 1) { l.U = Math.Min(1, l.U + dt / .06); double e = l.U * l.U * (3 - 2 * l.U); l.Fx = l.Ox + (l.Nx - l.Ox) * e; l.Fy = l.Oy + (l.Ny - l.Oy) * e; continue; }
+        var q = Ideal(s, l.Side, l.I, 0); l.Ox = l.Fx; l.Oy = l.Fy; l.Nx = q.X; l.Ny = q.Y; l.U = 0;
+      }
+    }
+    void StartHole(Spider s) {
+      var c = Pt(s, 1.4, 0); var h = new Hole(); h.X = c.X; h.Y = c.Y; h.R = s.S * (1 + .4 * rnd.NextDouble());
+      h.Edge = new double[30]; for (int k = 0; k < 30; k++) h.Edge[k] = .65 + .45 * rnd.NextDouble();
+      try {
+        int sz = (int)(h.R * 2.4); var r = new Rectangle((int)(h.X - sz / 2), (int)(h.Y - sz / 2), sz, sz);
+        var shot = new Bitmap(sz, sz, PixelFormat.Format32bppArgb);
+        using (var sg = Graphics.FromImage(shot)) sg.CopyFromScreen(r.Location, Point.Empty, r.Size);
+        h.Shot = shot;
+      } catch (Exception) { }
+      holes.Add(h); s.Chew = h;
+      var cr = new Crack(); cr.S = (float)(s.S * .6);
+      for (int k = 0; k < 5; k++) GrowCrack(cr, h.X, h.Y, rnd.NextDouble() * Math.PI * 2, h.R * (1.4 + 1.5 * rnd.NextDouble()), 1);
+      cracks.Add(cr);
+    }
+    void Debris(Hole h, Spider s) {
+      if (h.Shot == null || bits.Count > 160) return;
+      int sz = Math.Max(5, (int)(h.R * (.18 + .2 * rnd.NextDouble())));
+      double a = rnd.NextDouble() * Math.PI * 2, rr = h.R * h.Grow * .8;
+      int cx = h.Shot.Width / 2 + (int)(Math.Cos(a) * rr), cy = h.Shot.Height / 2 + (int)(Math.Sin(a) * rr);
+      cx = Math.Max(0, Math.Min(h.Shot.Width - sz, cx - sz / 2)); cy = Math.Max(0, Math.Min(h.Shot.Height - sz, cy - sz / 2));
+      var bt = new Bit(); bt.Img = h.Shot.Clone(new Rectangle(cx, cy, sz, sz), PixelFormat.Format32bppArgb);
+      bt.X = h.X - h.Shot.Width / 2 + cx; bt.Y = h.Y - h.Shot.Height / 2 + cy;
+      double ang = Math.Atan2(bt.Y - s.Y, bt.X - s.X) + (rnd.NextDouble() - .5) * 1.6, sp = 150 + rnd.NextDouble() * 300;
+      bt.Vx = Math.Cos(ang) * sp; bt.Vy = Math.Sin(ang) * sp - 200; bt.Spin = (rnd.NextDouble() - .5) * 14; bits.Add(bt);
+    }
+    void DrawHole(Hole h) {
+      double fade = Math.Max(0, Math.Min(1, 1 - (h.Age - 150) / 10)); if (fade <= 0) return;
+      int n = h.Edge.Length; var pts = new PointF[n]; double r = h.R * (.2 + .8 * h.Grow);
+      for (int k = 0; k < n; k++) { double a = k / (double)n * Math.PI * 2; pts[k] = new PointF((float)(h.X + Math.Cos(a) * r * h.Edge[k]), (float)(h.Y + Math.Sin(a) * r * h.Edge[k] * .85)); }
+      int A = (int)(255 * fade);
+      using (var br = new SolidBrush(Color.FromArgb(A, 0, 0, 0))) g.FillPolygon(br, pts);
+      // deliğin içi: derinlik ve kızıl parıltı
+      using (var path = new GraphicsPath()) {
+        path.AddPolygon(pts);
+        using (var pg = new PathGradientBrush(path)) {
+          pg.CenterColor = Color.FromArgb(A, 0, 0, 0); pg.SurroundColors = new[] { Color.FromArgb(A * 3 / 4, Accent.R / 3, 0, 0) };
+          pg.FocusScales = new PointF(.75f, .75f); g.FillPath(pg, path);
+        }
+      }
+      using (var torn = new Pen(Color.FromArgb(A, 20, 8, 8), (float)Math.Max(2, h.R * .07))) g.DrawPolygon(torn, pts);
+      using (var rim = new Pen(Color.FromArgb(A * 2 / 3, Accent), 1.5f)) g.DrawPolygon(rim, pts);
+      using (var web = new Pen(Color.FromArgb(A / 4, 200, 190, 190), 1f))
+        for (int k = 0; k < n; k += 5) g.DrawLine(web, pts[k], pts[(k + n / 2 + 2) % n]);
     }
     void Flee(Spider s, Point cur) {
       s.State = "flee"; s.Timer = .8 + rnd.NextDouble();
@@ -340,16 +468,20 @@ namespace CrimsonEye {
       }
       foreach (var c in cracks) { c.Age += dt; c.Grow = Math.Min(1, c.Grow + dt * .7); }
       cracks.RemoveAll(c => c.Age > 26);
+      foreach (var h in holes) h.Age += dt;
+      foreach (var h in holes.FindAll(x => x.Age > 160)) if (h.Shot != null) h.Shot.Dispose();
+      holes.RemoveAll(x => x.Age > 160);
       foreach (var bt in bits) { bt.Age += dt; bt.Vy += 900 * dt; bt.X += bt.Vx * dt; bt.Y += bt.Vy * dt; bt.Rot += bt.Spin * dt; }
       foreach (var bt in bits.FindAll(x => x.Age > 1.4)) if (bt.Img != null) bt.Img.Dispose();
       bits.RemoveAll(x => x.Age > 1.4);
-      bool any = spiders.Count > 0 || cracks.Count > 0 || bits.Count > 0;
+      bool any = spiders.Count > 0 || cracks.Count > 0 || bits.Count > 0 || holes.Count > 0;
       bool eaten; lock (iconLock) eaten = icons.Exists(i => i.Eaten > 0);
       if (!any && !eaten) { if (!drewEmpty) { g.Clear(Color.Transparent); Present(); drewEmpty = true; } return; }
       drewEmpty = false;
       g.Clear(Color.Transparent);
       g.TranslateTransform(-vs.X, -vs.Y);
       lock (iconLock) foreach (var ic in icons) if (ic.Eaten > 0) DrawEaten(ic);
+      foreach (var h in holes) DrawHole(h);
       foreach (var c in cracks) DrawCrack(c);
       foreach (var bt in bits) {
         var st = g.Save(); g.TranslateTransform((float)bt.X, (float)bt.Y); g.RotateTransform((float)(bt.Rot * 57.3));
@@ -414,11 +546,11 @@ namespace CrimsonEye {
       double px = -dy / L, py = dx / L, ux = dx / L, uy = dy / L;
       var poly = new[] { new PointF((float)(a.X + px * w0), (float)(a.Y + py * w0)), new PointF((float)(b.X + px * w1), (float)(b.Y + py * w1)), new PointF((float)(b.X - px * w1), (float)(b.Y - py * w1)), new PointF((float)(a.X - px * w0), (float)(a.Y - py * w0)) };
       using (var br = new SolidBrush(Color.FromArgb(255, 6, 2, 3))) g.FillPolygon(br, poly);
-      int N = Math.Max(4, (int)Math.Round(L / (S * .11)));
-      using (var hair = new Pen(Color.FromArgb(255, 11, 4, 6), (float)Math.Max(1, S * .014))) {
+      int N = Math.Max(5, (int)Math.Round(L / (S * .075)));
+      using (var hair = new Pen(Color.FromArgb(255, 42, 15, 19), (float)Math.Max(1, S * .016))) {
         for (int k = 1; k < N; k++) {
           double u = k / (double)N, w = w0 + (w1 - w0) * u; int side = k % 2 == 1 ? 1 : -1;
-          double hx = a.X + dx * u + px * w * side, hy = a.Y + dy * u + py * w * side, len = S * (.07 + .06 * ((seed * 7 + k * 13) % 5) / 5.0) * (1 - .4 * u);
+          double hx = a.X + dx * u + px * w * side, hy = a.Y + dy * u + py * w * side, len = S * (.1 + .1 * ((seed * 7 + k * 13) % 5) / 5.0) * (1 - .45 * u);
           g.DrawLine(hair, (float)hx, (float)hy, (float)(hx + (px * side * .8 + ux * .6) * len), (float)(hy + (py * side * .8 + uy * .6) * len));
         }
       }
@@ -433,8 +565,8 @@ namespace CrimsonEye {
           pg.SurroundColors = new[] { Color.FromArgb(255, 4, 1, 2) }; g.FillPath(pg, path);
         }
       }
-      int N = (int)(36 + rx / s.S * 10);
-      using (var hair = new Pen(Color.FromArgb(255, 8, 3, 5), (float)Math.Max(1, s.S * .016))) {
+      int N = (int)(60 + rx / s.S * 20);
+      using (var hair = new Pen(Color.FromArgb(255, 34, 9, 13), (float)Math.Max(1, s.S * .018))) {
         for (int k = 0; k < N; k++) {
           double a = k / (double)N * Math.PI * 2 + .03 * Math.Sin(t * 9 + k), x = Math.Cos(a) * rx, y = Math.Sin(a) * ry, l = Math.Sqrt(x * x + y * y);
           double len = s.S * (.08 + .07 * ((k * 31 + seed) % 7) / 7.0);
@@ -454,20 +586,26 @@ namespace CrimsonEye {
       double S = s.S; var st = g.Save();
       if (s.State == "eat" || s.State == "grab" || s.State == "lunge") g.TranslateTransform((float)((rnd.NextDouble() - .5) * S * .1), (float)((rnd.NextDouble() - .5) * S * .1));
       // yumuşak gölge: masaüstünde gerçekten orada duruyormuş gibi
-      Glow(new PointF((float)(s.X - Math.Cos(s.H) * S * .6 + S * .25), (float)(s.Y - Math.Sin(s.H) * S * .6 + S * .35)), (float)(S * 2.8), Color.Black, 120);
+      Glow(new PointF((float)(s.X - Math.Cos(s.H) * S * .6 + S * .25), (float)(s.Y - Math.Sin(s.H) * S * .6 + S * .35)), (float)(S * 2.2), Color.Black, 110);
       foreach (var l in s.Legs) {
-        var R = Root(s, l.Side, l.I); var F = new PointF((float)l.Fx, (float)l.Fy); var K = Knee(R, F, REACH[l.I] * S * .6, s);
-        Limb(R, K, S * .09, S * .065, S, l.I + l.Side * 4 + 7);
-        Limb(K, F, S * .06, S * .012, S, l.I * 3 + l.Side + 2);
-        using (var br = new SolidBrush(Color.FromArgb(255, 13, 4, 6))) g.FillEllipse(br, (float)(K.X - S * .085), (float)(K.Y - S * .085), (float)(S * .17), (float)(S * .17));
+        var R = Root(s, l.Side, l.I); var F = new PointF((float)l.Fx, (float)l.Fy); var K = Knee(R, F, REACH[l.I] * S * .62, s);
+        double bx = K.X + (F.X - K.X) * .74, by = K.Y + (F.Y - K.Y) * .74, ox = bx - s.X, oy = by - s.Y, ol = Math.Max(.01, Math.Sqrt(ox * ox + oy * oy));
+        var B = new PointF((float)(bx + ox / ol * S * .12), (float)(by + oy / ol * S * .12));
+        Limb(R, K, S * .15, S * .11, S, l.I + l.Side * 4 + 7);
+        Limb(K, B, S * .1, S * .055, S, l.I * 3 + l.Side + 2);
+        Limb(B, F, S * .05, S * .015, S, l.I * 5 + l.Side + 4);
+        using (var br = new SolidBrush(Color.FromArgb(255, 13, 4, 6))) { g.FillEllipse(br, (float)(K.X - S * .13), (float)(K.Y - S * .13), (float)(S * .26), (float)(S * .26)); g.FillEllipse(br, (float)(B.X - S * .07), (float)(B.Y - S * .07), (float)(S * .14), (float)(S * .14)); }
       }
-      var A = Pt(s, -1.3, 0); var C = Pt(s, .25, 0);
-      Blob(A.X, A.Y, S * 1.55, S * 1.18, s, (int)s.Seed);
+      var A = Pt(s, -1.2, 0); var C = Pt(s, .25, 0);
+      Blob(A.X, A.Y, S * 1.32, S * 1.02, s, (int)s.Seed);
       int glowA = (int)(170 + 85 * Math.Sin(t * 5 + s.Seed));
-      var hg = new[] { Pt(s, -1.85, -.32), Pt(s, -1.35, -.05), Pt(s, -.85, -.32), Pt(s, -.85, .32), Pt(s, -1.35, .05), Pt(s, -1.85, .32) };
+      var hg = new[] { Pt(s, -1.65, -.22), Pt(s, -1.28, -.035), Pt(s, -.91, -.22), Pt(s, -.91, .22), Pt(s, -1.28, .035), Pt(s, -1.65, .22) };
       using (var br = new SolidBrush(Color.FromArgb(glowA, Accent))) g.FillPolygon(br, hg);
       Glow(A, (float)(S * 1.1), Accent, glowA / 4);
-      Blob(C.X, C.Y, S * .95, S * .8, s, (int)s.Seed + 3);
+      Blob(C.X, C.Y, S * .9, S * .76, s, (int)s.Seed + 3);
+      using (var gl = new SolidBrush(Color.FromArgb(18, 255, 255, 255))) {
+        var st2 = g.Save(); var G1 = Pt(s, -.95, -.35); g.TranslateTransform(G1.X, G1.Y); g.RotateTransform((float)(s.H * 57.2958)); g.FillEllipse(gl, (float)(-S * .55), (float)(-S * .22), (float)(S * 1.1), (float)(S * .44)); g.Restore(st2);
+      }
       for (int side = -1; side <= 1; side += 2) { double tw = .08 * Math.Sin(t * 17 + side + s.Seed); Limb(Pt(s, .9, side * .3), Pt(s, 1.5 + tw, side * (.5 + tw)), S * .05, S * .03, S, side + 11); }
       double open = .12 + .22 * s.Fang + .04 * Math.Sin(t * 21 + s.Seed);
       for (int side = -1; side <= 1; side += 2) {

@@ -23,7 +23,7 @@ jobs:
           $env:PYTHONIOENCODING="utf-8"; python shot.py
       - name: Desktop test
         timeout-minutes: 3
-        shell: pwsh
+        shell: powershell
         working-directory: v2
         run: ./desk.ps1
       - if: always()

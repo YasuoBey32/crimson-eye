@@ -1,5 +1,5 @@
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-Add-Type -ReferencedAssemblies System.Drawing,System.Drawing.Primitives,System.Drawing.Common -TypeDefinition @"
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
 using System; using System.Drawing; using System.Runtime.InteropServices;
 public static class Shot {
   [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);

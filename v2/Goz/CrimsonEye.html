@@ -698,11 +698,13 @@ function SpiderSwarm(cb) {
   const TAU=2*PI;
   const spiders=[],cracks=[],scratches=[],drips=[];
   let W=0,H=0,ready=false,hatchT=1.5,breachT=14;
-  const REST=[.55,1.12,1.92,2.6], REACH=[3.0,2.55,2.45,3.1], ROOT=[.5,.2,-.08,-.35];
+  const REST=[.55,1.12,1.92,2.6], REACH=[3.4,2.9,2.8,3.6], ROOT=[.5,.2,-.08,-.35];
   function ideal(s,side,i,lead){
     const S=s.size*s.grow;
     let a=s.h+side*REST[i], L=REACH[i]*S*(1+.05*sin(s.seed+i*3));
     if(s.state==='lunge'&&i===0){a=s.h+side*.28;L*=1.15}
+    if(s.state==='held'||s.state==='flung'){a=s.h+side*(REST[i]+sin(s.clock*(20+i*3)+i+side)*.6);L*=.8+.3*sin(s.clock*17+i)}
+    if(s.state==='stunned'){a=s.h+side*REST[i]*.8;L*=.45+.08*sin(s.clock*30+i)}
     if(s.state==='tear'&&i<2){const w=sin(s.clock*26+i*2+side)*.35;a=s.h+side*(.35+w*.5);L*=1.05}
     return [s.x+cos(a)*L+cos(s.h)*s.v*lead, s.y+sin(a)*L+sin(s.h)*s.v*lead];
   }
@@ -754,6 +756,7 @@ function SpiderSwarm(cb) {
     s.timer-=dt;s.cool-=dt;s.clock+=dt;
     const px=min(W-6,max(6,o.cx)),py=min(H-6,max(6,o.cy));
     const dC=hypot(s.x-px,s.y-py),S=s.size*s.grow;
+    if(s.state==='held'||s.state==='flung'||s.state==='stunned'){physics(s,dt,o);return}
     if(s.state==='hatch'){
       s.grow=min(1,s.grow+dt*.7);
       if(s.timer<=0){s.state='roam';s.timer=.5}
@@ -838,6 +841,50 @@ function SpiderSwarm(cb) {
     s.blinkT-=dt;if(s.blinkT<-.1)s.blinkT=2+random()*5;
     if(random()<dt*.25){const c=cos(s.h),n=sin(s.h);drips.push({x:s.x+c*S*1.45,y:s.y+n*S*1.45,vy:0,age:0,r:S*.05})}
   }
+  let held=null,hvx=0,hvy=0,hx=0,hy=0,ht=0;
+  function physics(s,dt,o){
+    const S=s.size*s.grow;
+    if(s.state==='held'){
+      const k=min(1,dt*25);s.x+=(hx+s.gx-s.x)*k;s.y+=(hy+s.gy-s.y)*k;s.gx*=Math.exp(-dt*2);s.gy*=Math.exp(-dt*2);
+      s.h+=sin(s.clock*11)*dt*2.5;s.fang=1;s.v=0;
+    }else if(s.state==='flung'){
+      s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.spin*dt;
+      const f=Math.exp(-dt*1.6);s.vx*=f;s.vy*=f;s.spin*=Math.exp(-dt*1.2);
+      const sp=hypot(s.vx,s.vy),m=S*1.5;let hit=false;
+      if(s.x<m){s.x=m;s.vx=abs(s.vx)*.45;hit=true}
+      if(s.x>W-m){s.x=W-m;s.vx=-abs(s.vx)*.45;hit=true}
+      if(s.y<m){s.y=m;s.vy=abs(s.vy)*.45;hit=true}
+      if(s.y>H-m){s.y=H-m;s.vy=-abs(s.vy)*.45;hit=true}
+      if(hit&&sp>H*.8){addCrack(s.x,s.y,s.x<=m?-1:s.x>=W-m?1:0,s.y<=m?-1:s.y>=H-m?1:0,S*.8);cracks[cracks.length-1].grow=1;cb.onBite&&cb.onBite(s);s.spin+=(random()-.5)*20}
+      if(sp<S*1.5){s.state='stunned';s.timer=1.4+random()}
+    }else{
+      s.timer-=dt;s.v=0;s.h+=sin(s.clock*25)*dt*.4;
+      if(s.timer<=0){s.state='flee';s.timer=1;const a=atan2(s.y-o.cy,s.x-o.cx);s.tx=s.x+cos(a)*W*.4;s.ty=s.y+sin(a)*H*.4;s.cool=4}
+    }
+    for(const l of s.legs){
+      if(l.u<1){l.u=min(1,l.u+dt/.06);const e=l.u*l.u*(3-2*l.u);l.fx=l.ox+(l.nx-l.ox)*e;l.fy=l.oy+(l.ny-l.oy)*e;continue}
+      const q=ideal(s,l.side,l.i,0);l.ox=l.fx;l.oy=l.fy;l.nx=q[0];l.ny=q[1];l.u=0;
+    }
+  }
+  function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,u=l?max(0,min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return hypot(px-ax-dx*u,py-ay-dy*u)}
+  function pick(x,y){
+    let best=null,bd=1e9;
+    for(const s of spiders){
+      const S=s.size*s.grow,c=cos(s.h),n=sin(s.h);
+      const d=segDist(x,y,s.x+c*S*1.1,s.y+n*S*1.1,s.x-c*S*2.2,s.y-n*S*2.2);
+      if(d<S*1.3&&d<bd){bd=d;best=s}
+    }
+    if(!best||best.state==='tear'||best.state==='escape')return false;
+    held=best;best.state='held';best.gx=best.x-x;best.gy=best.y-y;hx=x;hy=y;hvx=hvy=0;ht=performance.now();return true;
+  }
+  function drag(x,y){
+    if(!held)return;const now=performance.now(),dt=max(4,now-ht)/1000;
+    hvx=hvx*.5+(x-hx)/dt*.5;hvy=hvy*.5+(y-hy)/dt*.5;hx=x;hy=y;ht=now;
+  }
+  function release(){
+    if(!held)return false;held.state='flung';held.vx=hvx;held.vy=hvy;
+    held.spin=(random()<.5?-1:1)*min(25,hypot(hvx,hvy)/120);held=null;return true;
+  }
   function knee(R,F,len,s){
     const dx=F[0]-R[0],dy=F[1]-R[1],d=hypot(dx,dy)||1,dd=min(d,len*2*.995);
     const mx=R[0]+dx*.5,my=R[1]+dy*.5,hgt=sqrt(max(0,len*len-dd*dd/4)),px=-dy/d,py=dx/d;
@@ -850,11 +897,11 @@ function SpiderSwarm(cb) {
     ctx.beginPath();ctx.moveTo(a[0]+px*w0,a[1]+py*w0);ctx.lineTo(b[0]+px*w1,b[1]+py*w1);
     ctx.lineTo(b[0]-px*w1,b[1]-py*w1);ctx.lineTo(a[0]-px*w0,a[1]-py*w0);ctx.closePath();ctx.fill();
     // Kıllar: uca doğru eğik, sivri.
-    ctx.strokeStyle='#0b0406';ctx.lineWidth=max(1,S*.014);ctx.beginPath();
-    const N=max(4,round(L/(S*.11)));
+    ctx.strokeStyle='#2a0f13';ctx.lineWidth=max(1,S*.016);ctx.beginPath();
+    const N=max(5,round(L/(S*.075)));
     for(let k=1;k<N;k++){
       const u=k/N,w=w0+(w1-w0)*u,side=k%2?1:-1,hx=a[0]+dx*u+px*w*side,hy=a[1]+dy*u+py*w*side;
-      const len=S*(.07+.06*((seed*7+k*13)%5)/5)*(1-.4*u);
+      const len=S*(.1+.1*((seed*7+k*13)%5)/5)*(1-.45*u);
       ctx.moveTo(hx,hy);ctx.lineTo(hx+(px*side*.8+ux*.6)*len,hy+(py*side*.8+uy*.6)*len);
     }
     ctx.stroke();
@@ -867,8 +914,8 @@ function SpiderSwarm(cb) {
     g.addColorStop(0,'#2a0709');g.addColorStop(.55,'#0c0304');g.addColorStop(1,'#030102');
     ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,h,0,TAU);ctx.fill();
     // kıllı kenar
-    ctx.strokeStyle='#080305';ctx.lineWidth=max(1,S*.016);ctx.beginPath();
-    const N=round(36+rx/S*10),c=cos(h),n=sin(h);
+    ctx.strokeStyle='#22090d';ctx.lineWidth=max(1,S*.018);ctx.beginPath();
+    const N=round(60+rx/S*20),c=cos(h),n=sin(h);
     for(let k=0;k<N;k++){
       const a=k/N*TAU+.03*sin(t*9+k),ex=cos(a)*rx,ey=sin(a)*ry,x=cx+ex*c-ey*n,y=cy+ex*n+ey*c;
       const len=S*(.08+.07*((k*31+seed)%7)/7);
@@ -887,26 +934,32 @@ function SpiderSwarm(cb) {
     // gölge
     ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.ellipse(s.x-c*S*.6+S*.15,s.y-n*S*.6+S*.2,S*2.6,S*1.9,s.h,0,TAU);ctx.fill();
     for(const l of s.legs){
-      const R=root(s,l.side,l.i),F=[l.fx,l.fy],len=REACH[l.i]*S*.6,K=knee(R,F,len,s);
-      limb(ctx,R,K,S*.09,S*.065,S,accent,l.i+l.side*4+7);
-      limb(ctx,K,F,S*.06,S*.012,S,accent,l.i*3+l.side+2);
-      ctx.fillStyle='#0d0406';ctx.beginPath();ctx.arc(K[0],K[1],S*.085,0,TAU);ctx.fill();
-      ctx.fillStyle=accent;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(K[0]-S*.03,K[1]-S*.03,S*.025,0,TAU);ctx.fill();ctx.globalAlpha=1;
+      const R=root(s,l.side,l.i),F=[l.fx,l.fy],len=REACH[l.i]*S*.62,K=knee(R,F,len,s);
+      // diz -> bilek -> ayak: bilek hafif dışa kıvrık, ayak ucu yere basar
+      const bx=K[0]+(F[0]-K[0])*.74,by=K[1]+(F[1]-K[1])*.74,ox=bx-s.x,oy=by-s.y,ol=hypot(ox,oy)||1,B=[bx+ox/ol*S*.12,by+oy/ol*S*.12];
+      limb(ctx,R,K,S*.15,S*.11,S,accent,l.i+l.side*4+7);
+      limb(ctx,K,B,S*.1,S*.055,S,accent,l.i*3+l.side+2);
+      limb(ctx,B,F,S*.05,S*.015,S,accent,l.i*5+l.side+4);
+      for(const J of [K,B]){ctx.fillStyle='#0d0406';ctx.beginPath();ctx.arc(J[0],J[1],J===K?S*.13:S*.07,0,TAU);ctx.fill();
+        ctx.fillStyle=accent;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(J[0]-S*.03,J[1]-S*.03,S*.025,0,TAU);ctx.fill();ctx.globalAlpha=1}
     }
-    const A=P(-1.3,0),C=P(.25,0);
-    blob(ctx,A[0],A[1],S*1.55,S*1.18,s.h,S,accent,t,s.seed|0);
+    const A=P(-1.2,0),C=P(.25,0);
+    blob(ctx,A[0],A[1],S*1.32,S*1.02,s.h,S,accent,t,s.seed|0);
     // kum saati ve işaretler: nabız gibi parlar
     const glow=.65+.35*sin(t*5+s.seed);
     ctx.fillStyle=accent;ctx.globalAlpha=glow;
-    const HG=[[-.55,-.32],[-.05,-.05],[.45,-.32],[.45,.32],[-.05,.05],[-.55,.32]].map(([a,p])=>P(-1.3+a,p));
+    const HG=[[-.4,-.22],[-.03,-.035],[.34,-.22],[.34,.22],[-.03,.035],[-.4,.22]].map(([a,p])=>P(-1.25+a,p));
     ctx.beginPath();HG.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill();
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25*glow;
     const hg=ctx.createRadialGradient(A[0],A[1],0,A[0],A[1],S*1.2);hg.addColorStop(0,accent);hg.addColorStop(1,accent+'00');
     ctx.fillStyle=hg;ctx.fillRect(A[0]-S*1.2,A[1]-S*1.2,S*2.4,S*2.4);
     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-    for(const [a,p] of [[-2.2,.25],[-2.2,-.25],[-2.5,0]]){const q=P(a,p);ctx.fillStyle=accent;ctx.globalAlpha=.55*glow;ctx.beginPath();ctx.arc(q[0],q[1],S*.07,0,TAU);ctx.fill()}
+    for(const [a,p] of [[-1.95,.2],[-1.95,-.2],[-2.2,0]]){const q=P(a,p);ctx.fillStyle=accent;ctx.globalAlpha=.55*glow;ctx.beginPath();ctx.arc(q[0],q[1],S*.07,0,TAU);ctx.fill()}
     ctx.globalAlpha=1;
-    blob(ctx,C[0],C[1],S*.95,S*.8,s.h,S,accent,t,(s.seed|0)+3);
+    blob(ctx,C[0],C[1],S*.9,S*.76,s.h,S,accent,t,(s.seed|0)+3);
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.07;
+    const G1=P(-.95,-.35);ctx.beginPath();ctx.ellipse(G1[0],G1[1],S*.55,S*.22,s.h,0,TAU);ctx.fill();
+    const G2=P(.35,-.25);ctx.beginPath();ctx.ellipse(G2[0],G2[1],S*.3,S*.12,s.h,0,TAU);ctx.fill();ctx.globalAlpha=1;
     // pedipalpler
     for(const side of [-1,1]){const tw=.08*sin(t*17+side+s.seed);limb(ctx,P(.9,side*.3),P(1.5+tw,side*(.5+tw)),S*.05,S*.03,S,accent,side+11)}
     // keliserler ve zehirli dişler
@@ -1015,7 +1068,7 @@ function SpiderSwarm(cb) {
     return best;
   }
   function reset(){ready=false}
-  return {update,focus,reset};
+  return {update,focus,reset,pick,drag,release,holding:()=>!!held};
 }
 
 (()=>{
@@ -1197,12 +1250,19 @@ function SpiderSwarm(cb) {
     feedCursor(e.clientX/innerWidth,e.clientY/innerHeight,false);
   }
   art.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.movementX||e.movementY)pointer(e)});
+  const toCanvas=e=>[e.clientX*art.width/innerWidth,e.clientY*art.height/innerHeight];
   art.addEventListener('pointerdown',e=>{
     if(body.classList.contains('clean')){clean(false);return}
     if(!$('panel').hidden){panel(false);return}
     if(e.button!==0)return;
-    art.setPointerCapture(e.pointerId);pointer(e);blinkStart=performance.now();
+    art.setPointerCapture(e.pointerId);pointer(e);
+    // Örümceği yakala: basılı tutup sürükle, bırakınca savrulur.
+    if(settings.spiders){const [x,y]=toCanvas(e);if(swarm.pick(x,y)){art.style.cursor='grabbing';return}}
+    blinkStart=performance.now();
   });
+  art.addEventListener('pointermove',e=>{if(swarm.holding()){const [x,y]=toCanvas(e);swarm.drag(x,y)}});
+  const drop=()=>{if(swarm.release())art.style.cursor=''};
+  art.addEventListener('pointerup',drop);art.addEventListener('pointercancel',drop);
   document.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
     if(e.key==='Escape'){panel(false);clean(false);return}
