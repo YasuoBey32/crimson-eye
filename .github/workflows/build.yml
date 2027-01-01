@@ -1,0 +1,16 @@
+name: build-exe
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pygame numpy opencv-python "mediapipe==0.10.14" pyinstaller
+      - run: pyinstaller --onefile --windowed --name CrimsonEye --collect-all mediapipe crimson_eye.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrimsonEye
+          path: dist/CrimsonEye.exe
