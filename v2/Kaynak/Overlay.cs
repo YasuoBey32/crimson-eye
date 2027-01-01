@@ -158,7 +158,7 @@ namespace CrimsonEye {
       var sb = new System.Text.StringBuilder(64); GetClassName(WindowFromPoint(p), sb, 64);
       return sb.ToString() == "SysListView32";
     }
-    bool Capture(DeskIcon ic) {
+    bool Snap(DeskIcon ic) {
       try {
         int m = 4; var big = new Rectangle(ic.R.X - m, ic.R.Y - m, ic.R.Width + 2 * m, ic.R.Height + 2 * m);
         var shot = new Bitmap(big.Width, big.Height, PixelFormat.Format32bppArgb);
@@ -306,7 +306,7 @@ namespace CrimsonEye {
           if (d < bd) { bd = d; best = ic; }
         }
         if (best == null) return false;
-        if (best.Shot == null && !Capture(best)) return false;
+        if (best.Shot == null && !Snap(best)) return false;
         best.Taken = true; s.Food = best; return true;
       }
     }
