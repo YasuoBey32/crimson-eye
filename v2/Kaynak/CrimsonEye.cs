@@ -1,4 +1,7 @@
-﻿using System;
+﻿// Crimson Eye
+// Copyright (c) 2027 Yusuf Alper (github.com/YasuoBey32). Tum haklari saklidir. All Rights Reserved.
+// Bu kaynak kod telif hakkiyla korunmaktadir. Yazili izin olmadan kopyalanamaz, dagitilamaz veya degistirilemez.
+using System;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -8,6 +11,8 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Crimson Eye")]
 [assembly: AssemblyProduct("Crimson Eye")]
+[assembly: AssemblyCopyright("(c) 2027 Yusuf Alper. Tum haklari saklidir.")]
+[assembly: AssemblyCompany("Yusuf Alper")]
 [assembly: AssemblyDescription("İşaret parmağı takibi ve hareketli ASCII göz")]
 [assembly: AssemblyVersion("3.0.0.0")]
 [assembly: AssemblyFileVersion("3.0.0.0")]

@@ -1,0 +1,18 @@
+CRIMSON EYE — TELIF HAKKI VE LISANS
+Copyright (c) 2027 Yusuf Alper (github.com/YasuoBey32). Tum haklari saklidir. All Rights Reserved.
+
+Bu yazilim, kaynak kodu ve gorsel tasarimi (ASCII goz animasyonu, orumcek
+tasarimlari, arayuz ve tum iceriği) Yusuf Alper'e aittir ve telif hakkiyla
+korunmaktadir.
+
+IZIN VERILMEYENLER
+- Yazilimi veya herhangi bir parcasini kopyalamak, cogaltmak, dagitmak.
+- Kaynak kodu veya gorselleri izinsiz kullanmak, degistirmek, turev eser uretmek.
+- Ticari amacla kullanmak veya satmak.
+- Telif, lisans ve isim bildirimlerini kaldirmak ya da degistirmek.
+
+Bu yazilimi yalnizca kisisel kullanim icin, oldugu gibi calistirabilirsiniz.
+Baska her turlu kullanim icin sahibinden yazili izin gereklidir.
+
+YAZILIM "OLDUGU GIBI" SAGLANIR; HERHANGI BIR GARANTI VERILMEZ.
+Iletisim: github.com/YasuoBey32

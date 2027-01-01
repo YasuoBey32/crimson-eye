@@ -65,7 +65,7 @@ namespace CrimsonEye {
     }
     protected override bool ShowWithoutActivation { get { return true; } }
     protected override CreateParams CreateParams {
-      get { var cp = base.CreateParams; cp.ExStyle |= 0x80000 | 0x80 | 0x8000000 | 0x8; // boyalı piksellere tıklanabilir: örümceği tutabilirsin return cp; }
+      get { var cp = base.CreateParams; cp.ExStyle |= 0x80000 | 0x80 | 0x8000000 | 0x8; return cp; } // boyalı piksellere tıklanabilir: örümceği tutabilirsin
     }
     void EnsureSurface() {
       if (canvas != null) return;

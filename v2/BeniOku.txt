@@ -42,3 +42,8 @@ SORUN ÇÖZME
 • El takibi yüklenemezse Edge ve WebView2'yi güncelle, grafik hızlandırmasının açık olduğunu kontrol et. Çizim ve fareyle takip kamera olmadan da çalışır.
 
 Kaynak klasöründe Windows penceresinin kodu ve yeniden derleme bilgisi var. Görüntüyü üreten ve el takibini yapan kod Goz klasöründeki HTML dosyasının içindedir.
+
+
+TELIF HAKKI
+Crimson Eye (c) 2027 Yusuf Alper (github.com/YasuoBey32). Tum haklari saklidir.
+Izinsiz kopyalanamaz veya dagitilamaz. Ayrintilar icin LISANS.txt dosyasina bak.
