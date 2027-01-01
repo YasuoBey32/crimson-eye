@@ -11,6 +11,13 @@ BAŞLARKEN
 
 Elini kadrajdan çıkardığında göz yeniden kendi kendine hareket eder. Kamera kapalıyken fareyi hareket ettirerek gözü yönlendirebilirsin. Göze tıklarsan göz kırpar.
 
+YENİ · SÜRÜM 3
+• Gözün ortasındaki + işareti kaldırıldı.
+• Örümcekler baştan yapıldı: kara, kıllı, üç eklemli bacaklar, parlayan sekiz göz, kıpırdayan zehirli dişler, sırtında kızıl kum saati. Yeni örümcekler gözbebeğinden çıkar.
+• Örümcekler pencerenin kenarını yırtıp masaüstüne kaçar. Orada gerçek fareni avlar, yakalayınca sarsıp sürükler; ekranını ısırıp delikler açar ve masaüstü ikonlarını parça parça yer. Hepsi görüntü efektidir: hiçbir dosyana dokunulmaz, pencereyi kapatınca her şey eski haline döner.
+• Örümceği farenle tut, sürükle ve bırakınca savur. Kenara sert çarparsa ekran çatlar, örümcek sersemler.
+• X tuşu masaüstündeki örümcekleri ve izlerini temizler. Ayarlar'da “Fareyi yakalasınlar” kapatılabilir.
+
 YENİ · SÜRÜM 2
 • Göz artık fareni pencerenin dışında da takip eder. Fareyi ekranın neresine götürürsen götür göz oraya döner. Pencere dışına çıkınca göz bebeği büyür, hızlı hareket edersen korkup daralır ve irkilir.
 • Canlı göz: göz bebeği kalp atışı gibi nabız atar, ara ara kendi kendine seğirir ve kırpar.
@@ -26,6 +33,7 @@ A / F1    Ayarları aç veya kapat
 1–5       Gözü renklendir
 B         Göz kırp
 S         Virüs örümceklerini aç veya kapat
+X         Masaüstündeki örümcekleri temizle
 Boşluk    Basılı tuttuğun sürece dikey yarık
 Esc       Menüden veya tam ekrandan çık
 
