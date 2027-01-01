@@ -25,3 +25,4 @@ while(((Get-Date)-$t0).TotalSeconds -lt 40){
 $rec.WaitForExit(20000) | Out-Null
 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 Get-Item raw.mp4 | Format-List Name,Length
+# thin-leg

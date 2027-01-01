@@ -40,7 +40,7 @@ namespace CrimsonEye {
     class Crack { public List<PointF[]> Lines = new List<PointF[]>(); public double Age, Grow; public float S; }
     class Bit { public double X, Y, Vx, Vy, Age, Rot, Spin; public Bitmap Img; public Color C; }
 
-    static readonly double[] REST = {.55,1.12,1.92,2.6}, REACH = {3.4,2.9,2.8,3.6}, ROOT = {.5,.2,-.08,-.35};
+    static readonly double[] REST = {.55,1.12,1.92,2.6}, REACH = {6.6,5.6,5.0,6.2}, ROOT = {.5,.2,-.08,-.35};
     readonly Random rnd = new Random();
     readonly List<Spider> spiders = new List<Spider>();
     readonly List<Crack> cracks = new List<Crack>();
@@ -546,11 +546,11 @@ namespace CrimsonEye {
       double px = -dy / L, py = dx / L, ux = dx / L, uy = dy / L;
       var poly = new[] { new PointF((float)(a.X + px * w0), (float)(a.Y + py * w0)), new PointF((float)(b.X + px * w1), (float)(b.Y + py * w1)), new PointF((float)(b.X - px * w1), (float)(b.Y - py * w1)), new PointF((float)(a.X - px * w0), (float)(a.Y - py * w0)) };
       using (var br = new SolidBrush(Color.FromArgb(255, 6, 2, 3))) g.FillPolygon(br, poly);
-      int N = Math.Max(5, (int)Math.Round(L / (S * .075)));
+      int N = w0 > S * .03 ? 3 : 0;
       using (var hair = new Pen(Color.FromArgb(255, 42, 15, 19), (float)Math.Max(1, S * .016))) {
         for (int k = 1; k < N; k++) {
           double u = k / (double)N, w = w0 + (w1 - w0) * u; int side = k % 2 == 1 ? 1 : -1;
-          double hx = a.X + dx * u + px * w * side, hy = a.Y + dy * u + py * w * side, len = S * (.1 + .1 * ((seed * 7 + k * 13) % 5) / 5.0) * (1 - .45 * u);
+          double hx = a.X + dx * u + px * w * side, hy = a.Y + dy * u + py * w * side, len = S * .07 * (1 - .45 * u);
           g.DrawLine(hair, (float)hx, (float)hy, (float)(hx + (px * side * .8 + ux * .6) * len), (float)(hy + (py * side * .8 + uy * .6) * len));
         }
       }
@@ -565,11 +565,11 @@ namespace CrimsonEye {
           pg.SurroundColors = new[] { Color.FromArgb(255, 4, 1, 2) }; g.FillPath(pg, path);
         }
       }
-      int N = (int)(60 + rx / s.S * 20);
+      int N = (int)(14 + rx / s.S * 6);
       using (var hair = new Pen(Color.FromArgb(255, 34, 9, 13), (float)Math.Max(1, s.S * .018))) {
         for (int k = 0; k < N; k++) {
           double a = k / (double)N * Math.PI * 2 + .03 * Math.Sin(t * 9 + k), x = Math.Cos(a) * rx, y = Math.Sin(a) * ry, l = Math.Sqrt(x * x + y * y);
-          double len = s.S * (.08 + .07 * ((k * 31 + seed) % 7) / 7.0);
+          double len = s.S * (.03 + .03 * ((k * 31 + seed) % 7) / 7.0);
           g.DrawLine(hair, (float)x, (float)y, (float)(x + x / l * len), (float)(y + y / l * len));
         }
       }
@@ -586,23 +586,23 @@ namespace CrimsonEye {
       double S = s.S; var st = g.Save();
       if (s.State == "eat" || s.State == "grab" || s.State == "lunge") g.TranslateTransform((float)((rnd.NextDouble() - .5) * S * .1), (float)((rnd.NextDouble() - .5) * S * .1));
       // yumuşak gölge: masaüstünde gerçekten orada duruyormuş gibi
-      Glow(new PointF((float)(s.X - Math.Cos(s.H) * S * .6 + S * .25), (float)(s.Y - Math.Sin(s.H) * S * .6 + S * .35)), (float)(S * 2.2), Color.Black, 110);
+      Glow(new PointF((float)(s.X - Math.Cos(s.H) * S * .6 + S * .25), (float)(s.Y - Math.Sin(s.H) * S * .6 + S * .35)), (float)(S * 1.5), Color.Black, 90);
       foreach (var l in s.Legs) {
         var R = Root(s, l.Side, l.I); var F = new PointF((float)l.Fx, (float)l.Fy); var K = Knee(R, F, REACH[l.I] * S * .62, s);
         double bx = K.X + (F.X - K.X) * .74, by = K.Y + (F.Y - K.Y) * .74, ox = bx - s.X, oy = by - s.Y, ol = Math.Max(.01, Math.Sqrt(ox * ox + oy * oy));
         var B = new PointF((float)(bx + ox / ol * S * .12), (float)(by + oy / ol * S * .12));
-        Limb(R, K, S * .15, S * .11, S, l.I + l.Side * 4 + 7);
-        Limb(K, B, S * .1, S * .055, S, l.I * 3 + l.Side + 2);
-        Limb(B, F, S * .05, S * .015, S, l.I * 5 + l.Side + 4);
-        using (var br = new SolidBrush(Color.FromArgb(255, 13, 4, 6))) { g.FillEllipse(br, (float)(K.X - S * .13), (float)(K.Y - S * .13), (float)(S * .26), (float)(S * .26)); g.FillEllipse(br, (float)(B.X - S * .07), (float)(B.Y - S * .07), (float)(S * .14), (float)(S * .14)); }
+        Limb(R, K, S * .055, S * .042, S, l.I + l.Side * 4 + 7);
+        Limb(K, B, S * .036, S * .022, S, l.I * 3 + l.Side + 2);
+        Limb(B, F, S * .018, S * .006, S, l.I * 5 + l.Side + 4);
+        using (var br = new SolidBrush(Color.FromArgb(255, 13, 4, 6))) { g.FillEllipse(br, (float)(K.X - S * .065), (float)(K.Y - S * .065), (float)(S * .13), (float)(S * .13)); g.FillEllipse(br, (float)(B.X - S * .04), (float)(B.Y - S * .04), (float)(S * .08), (float)(S * .08)); }
       }
       var A = Pt(s, -1.2, 0); var C = Pt(s, .25, 0);
-      Blob(A.X, A.Y, S * 1.32, S * 1.02, s, (int)s.Seed);
+      Blob(A.X, A.Y, S * 1.15, S * .62, s, (int)s.Seed);
       int glowA = (int)(170 + 85 * Math.Sin(t * 5 + s.Seed));
       var hg = new[] { Pt(s, -1.65, -.22), Pt(s, -1.28, -.035), Pt(s, -.91, -.22), Pt(s, -.91, .22), Pt(s, -1.28, .035), Pt(s, -1.65, .22) };
       using (var br = new SolidBrush(Color.FromArgb(glowA, Accent))) g.FillPolygon(br, hg);
       Glow(A, (float)(S * 1.1), Accent, glowA / 4);
-      Blob(C.X, C.Y, S * .9, S * .76, s, (int)s.Seed + 3);
+      Blob(C.X, C.Y, S * .62, S * .55, s, (int)s.Seed + 3);
       using (var gl = new SolidBrush(Color.FromArgb(18, 255, 255, 255))) {
         var st2 = g.Save(); var G1 = Pt(s, -.95, -.35); g.TranslateTransform(G1.X, G1.Y); g.RotateTransform((float)(s.H * 57.2958)); g.FillEllipse(gl, (float)(-S * .55), (float)(-S * .22), (float)(S * 1.1), (float)(S * .44)); g.Restore(st2);
       }
