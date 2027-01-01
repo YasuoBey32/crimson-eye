@@ -1,0 +1,13 @@
+﻿MediaPipe Tasks Vision 0.10.22-rc.20250304
+Google LLC · Apache License 2.0
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304
+The JavaScript loader, SIMD WebAssembly file and vision module are bundled locally with gzip and Base64 encoding.
+
+MediaPipe Hand Landmarker (FP16, model bundle version 1)
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
+
+Microsoft.Web.WebView2 1.0.2903.40
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2903.40
+Microsoft.Web.WebView2.Core.dll, Microsoft.Web.WebView2.WinForms.dll, WebView2Loader.dll
+See the included license and notices.

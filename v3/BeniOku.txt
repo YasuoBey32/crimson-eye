@@ -1,0 +1,73 @@
+﻿CRIMSON EYE 3.2
+Windows 10 ve 11 • x64
+
+BAŞLAT
+1. Önceki sürümü kapatıp ZIP’in tamamını yeni bir klasöre çıkar. CrimsonEye.exe dosyasını aç.
+2. Sol üstteki kırmızı örümceğe tıkla. İstersen pencere seçiliyken S veya F8 tuşunu da kullanabilirsin.
+3. İlk iki darbede çatlaklar büyür. Üçüncü darbede kenarlar kırılır ve üç örümcek masaüstüne çıkar.
+4. Masaüstü simgelerini görmek için diğer pencereleri küçült. Sekme avını görmek için göz penceresini küçültmeden Alt + Tab ile tarayıcına geç ve bir sekme seç.
+
+DURDUR
+Göz penceresinde örümceğe tekrar tıkla veya Esc tuşuna bas. Göz penceresini küçültmek ya da kapatmak da tüm efektleri kaldırır. Başka bir uygulamadayken Ctrl + Shift + F8 ile durdurabilirsin. Bu kısayol başka bir program tarafından kullanılıyorsa göz penceresine dönüp Esc tuşuna bas.
+
+ÜÇ ISIRIK
+Örümcekler masaüstündeki kısayolları sırayla ısırır. İlk ısırıkta yaklaşık yarısı, ikincide yaklaşık beşte dördü gider. Üçüncüde simge ve adı tamamen kaybolmuş gibi görünür. Efekti durdurduğunda hepsi geri gelir. Gerçek simgeler yerinde kalır ve tıklanabilir. Bir kısayola tıklamak için önce efekti durdur.
+
+SEKME AVI
+Bir tarayıcı penceresine geçince örümcekler seçili sekmeye yönelir. İlk ısırıkta sayfa ikiye ayrılır, kalan parça iki ısırıkta kaybolur. Sayfa kısa süre sonra geri gelir. Örümcekler imlece ve sekme çubuğundaki diğer sekmelere yönelir. Farklı sekme seçtiğinde saldırı oradan başlar. Başka bir pencereye geçtiğinde eski sayfanın üzerindeki efekt kalkar.
+
+Windows’un erişilebilirlik arayüzüne sekme konumlarını bildiren uygulamalarda çalışır. Bazı tarayıcılarda konumlar alınamaz. Bu durumda Chrome, Edge ve Firefox gibi tarayıcılarda üst çubuk ve imlecin konumu yaklaşık olarak kullanılır. Gerekirse imleci sekmenin üzerinde bir an tut. Dikey sekmeler, gizlenmiş çubuklar ve bazı pencere düzenlerinde hedef şaşabilir. Windows canlı önizleme sağlayamazsa parçalar yana kaymadan yırtılma efekti uygulanır.
+
+Bu bir görsel efekttir. Uygulama sekme değiştirmez, bağlantı açmaz, pencereleri kapatmaz veya dosya silmez. Arka plandaki içerik çalışır ve tıklanabilir. Sayfaya tıklamak için görüntü yerine oturana kadar bekle. Sadece masaüstü efektini kullanmak istersen A tuşuyla ayarları aç ve “Sekme avı” seçeneğini kapat.
+
+ÖRÜMCEKLERİ FIRLAT
+Fareyi hareket ettir. Örümcekler imlece dönüp ön bacaklarını kaldırır ve sıçrar. Son anda kaçabilirsin. Birini yakalamak için imleci gövdesinin üzerine götür. Sol tuşa basılı tutarak sürükle, sonra fareyi hızlıca savururken bırak. Kenardan seker. Bırakmadan önce durursan olduğu yere iner. Kamera açıksa fareyi yaklaşık bir saniye sabit tut. Örümcekler algılanan parmak ucuna da tepki verir.
+
+Sürükleme gövdenin üzerinden başlar. Sekme çubuğunda tarayıcıyı kullanabilmen için örümcekler burada tutulmaz. İnce bacakların arasına tıklarsan alttaki uygulama tıklamayı alabilir. Pencerenin düğmelerinin üstüne gelen örümcekler bu düğmeleri kullanabilmen için tutulmaz. Ayarlar’daki “Örümcek saldırısı ve fırlatma” seçeneğini kapatarak fareyle etkileşimi durdurabilirsin.
+
+KAMERA
+K tuşuna bas ve izin ver. İlk algılama için elini ve işaret parmağını birlikte göster. Önizlemede küçük halka parmak ucunu gösterir. Halka sarıya dönerse takip, parmak ucunun görüntüdeki hareketiyle sürüyordur. El modelinin tekrar doğrulayabilmesi için avucunu bir an göster.
+
+Halka yanlış yerdeyse önizlemede doğrudan işaret parmağının ucuna tıkla. R tuşu ile seçimi sıfırlayabilirsin. İşaret parmağınla başparmağını birleştirdiğinde göz bebeği yarığa dönüşür. Bu hareketi tanımak için iki parmağın da görünmesi gerekir.
+
+Kamera açıkken göz parmak ucuna öncelik verir. Elini çektiğinde fareyi hareket ettirerek gözü yönlendirebilirsin. Hareket ters yöndeyse A ile ayarları aç ve Ayna modu’nu değiştir. “Takip hassasiyeti” gözün aynı parmak hareketiyle ne kadar döneceğini belirler.
+
+HIZ GÖSTERGELERİ
+Kamera açıkken A tuşuna basarak hız göstergelerini görebilirsin. “Kamera” saniyede kaç görüntünün takip sistemine ulaştığını gösterir. “Takip” kaç ayrı karede parmak konumu hesaplandığını gösterir. El aranırken bu sayı düşebilir. Ayarlar’da ayrıca çözünürlüğü, işlenen kare hızını ve el modelinin saniyedeki çalışma sayısını görebilirsin.
+
+Varsayılan hedef 100 FPS’tir. Kamera, sürücü ve bilgisayarın desteklediği hıza göre değişir. Örneğin 30 FPS veren kameradan saniyede en fazla 30 ayrı görüntü alınır. El modeli konumu düzenli olarak doğrular. Aradaki karelerde parmak ucu ve eklemlerin görüntüsü karşılaştırılır. Uyumlu modda hız ekran yenilemesiyle sınırlanabilir.
+
+Karanlıkta görüntü bulanıklaşıyorsa ışığı elinin önüne al. Kameraya çok yaklaşmadan tüm işaret parmağın görünecek şekilde başla. Bilgisayar zorlanırsa kamera hedefini 60 ya da 30 FPS’e düşür. Birden çok kamera varsa kamerayı açtıktan sonra Ayarlar’dan istediğini seç.
+
+KISAYOLLAR
+Crimson Eye penceresi odaktayken çalışır.
+
+M          Cam kırılma sesini aç veya kapat
+F8         Windows uygulamasından istilayı başlat veya durdur
+S          İstilayı başlat veya durdur
+Esc        İstilayı bitir ve simgeleri göster
+K          Kamerayı aç veya kapat
+R          Seçilen noktayı bırak ve eli yeniden ara
+V          Kamera önizlemesini göster veya gizle
+A veya F1  Ayarları aç veya kapat
+F          Tam ekranı aç veya kapat
+H          Arayüzü göster veya gizle
+1–5        Gözün rengini değiştir
+B          Göz kırp
+Boşluk     Basılı tutarken dikey yarık
+
+MASAÜSTÜ VE GİZLİLİK
+Kamera kapalı başlar. Kamera görüntüleri bilgisayarında işlenir, kaydedilmez ve dışarı gönderilmez. Mikrofon kullanılmaz. V yalnızca önizlemeyi gizler. Kamerayı kapatmak için K tuşunu kullan. Pencereyi küçültmek kamerayı da kapatır. “Masaüstünde fare takibi” seçeneğini kapatırsan program masaüstündeki imleci izlemeyi bırakır.
+
+Windows sürümü efekt başladığında masaüstü simgelerinin konumlarını okur. Ekran görüntüsü almaz. Simgeleri duvar kâğıdından alınan parçalarla örter. Hareketli arka planda veya farklı ölçekli ekranlarda kenarlar belli olabilir. Simge konumları okunamazsa örümcekler yine dolaşır. Ekran düzenin veya simgelerin değişirse efekti durdurup yeniden başlat. Program bilgisayarla birlikte otomatik açılmaz.
+
+Sekme avı sırasında uygulama ön plandaki pencerenin sınırlarını, sekmelerin ekrandaki yerini ve hangisinin seçili olduğunu denetler. Sekme adı, adres, sayfa metni ve tarayıcı geçmişi okunmaz. Windows, sayfa parçalarını uygulamanın geçici pencerelerinde gösterir. Görüntüler diske kaydedilmez. Ctrl + Shift + F8 kısayolu yalnızca istila etkinken kaydedilir ve durdurunca kaldırılır.
+
+ÇALIŞTIRMA
+Windows sürümü .NET Framework 4.8 ve güncel Microsoft Edge WebView2 Runtime için hazırlandı. EXE dijital imzasızdır. El takibi için WebGL ile WebAssembly desteği gerekir. Model ve animasyonlar paketin içindedir. Hazır uygulamayı çalıştırmak için Python veya Blender gerekmez.
+
+İzin verilmediyse Windows kamera gizlilik ayarlarında masaüstü uygulamalarının kameraya erişimini kontrol et. Kamerayı kullanan başka bir uygulama varsa kapatıp yeniden dene.
+
+Herhangi bir ekranda yalnızca pencere içindeki örümcekler görünüyorsa ayarlarda efekt durumunu kontrol et. “PENCERE MODU” yazıyorsa Windows uygulamasını açıp F8’e bas. Simgeler aranırken örümcekler hareket etmeye devam eder.
+
+Alternatif olarak Goz klasöründeki CrimsonEye.html dosyasını Edge veya Chrome ile açabilirsin. Tarayıcı sürümünde takip ve örümceklerin hareketi sayfayla sınırlıdır. Windows masaüstü efekti için CrimsonEye.exe dosyasını kullan.

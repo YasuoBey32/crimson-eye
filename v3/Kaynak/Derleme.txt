@@ -1,0 +1,29 @@
+﻿Crimson Eye 3.2 • Windows x64
+
+Hazır uygulamayı kullanmak için derleme gerekmez. Pencere ve WebView2 izinleri CrimsonEye.cs dosyasındadır. Controls.cs, fare takibi ile masaüstü efektini yönetir. Desktop.cs simge konumlarını okur ve geçici görüntü katmanlarını oluşturur. Discovery.cs simge aramasını ve duvar kâğıdının işlenmesini ayrı bir iş parçacığında yürütür. Fracture.cs yalnızca uygulamanın kendi penceresinin kenarlarını keser. Swarm.cs yürüyüşü ve çizimi, Interaction.cs hedef seçimini, yakalamayı ve fırlatma fiziğini, Stage.cs sahnenin çalışmasını ve kapanmasını yönetir.
+
+Goz klasöründeki CrimsonEye.html gözün çizimini, arayüzü, takip kodunu, örümcek karelerini ve çevrimdışı el modelini içerir. Model verileri GZip ve Base64 biçiminde gömülüdür. Orumcek.png üç ayrı örümceğin Blender ile önceden oluşturulmuş görüntülerini içerir. Her biri 24 yürüyüş ve 8 saldırı karesinden oluşur. Görüntü 384 × 384 piksel boyutunda, satır başına 10 kare olacak şekilde düzenlenmiştir.
+
+Kendi sürümünü derlemek için Windows'ta .NET Framework 4.8 Developer Pack kurulu olmalı. CrimsonEye klasöründe Komut İstemi açıp aşağıdaki iki satırı çalıştırabilirsin. Komut mevcut EXE'nin yanına ayrı bir dosya yazar.
+
+set "REF=%ProgramFiles(x86)%\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
+"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /lib:"%REF%" /r:Accessibility.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:WindowsBase.dll /r:UIAutomationTypes.dll /r:UIAutomationClient.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye-Yerel.exe Kaynak\*.cs
+
+SEKMELER VE ISIRIKLAR
+Feast.cs üç ısırığın zamanlamasını ve simge üzerindeki kesikleri yönetir. TabScout.cs arka planda sekme konumlarını bulur. TabEffect.cs Windows’un DWM canlı önizlemelerini uygulamanın kendi pencerelerine yansıtır. Rift.cs yırtılma kenarlarını ve parçacıkları çizer. Bu dosyaların hepsi yukarıdaki derleme komutuna dahildir.
+
+Goz/Darbe.wav yalnızca başlangıçtaki üç darbeyi içerir. Tarayıcı sürümü için aynı ses HTML içinde gömülüdür. Windows sürümü WAV dosyasını doğrudan çalar. Web ve masaüstü animasyonlarında vuruş zamanları 0,86 / 1,83 / 2,92 saniyedir.
+
+3B KAYNAKLARI
+Kaynak/Model klasöründeki betikler yalnızca animasyonları yeniden üretmek içindir. Uygulama çalışırken kullanılmaz. Ayrı bir çalışma klasöründe Blender 4.3, Node.js, sharp ve @napi-rs/canvas ile kullanılabilir. weavers.py, Cycles ile saydam arka planlı 96 kare üretir. pack.cjs, bu kareleri gölgeleri ile birlikte Orumcek.png dosyasına dönüştürür. Komutları bu iki dosyanın kopyasını içeren boş bir klasörde çalıştır.
+
+mkdir renders
+blender -b -P weavers.py
+node pack.cjs
+
+Yeni animasyon için Windows tarafında Goz altındaki Orumcek.png dosyasını güncelle. Göz penceresi ve tarayıcı sürümü için aynı PNG’nin Base64 karşılığını CrimsonEye.html içindeki atlas kimlikli img öğesinin veri alanına yaz. Çıkış noktaları, animasyon sıralaması ve kare boyutları hem C# hem JavaScript tarafında eşleşmelidir.
+ 
+SİMÜLASYON TESTİ
+Kaynak\Test\Simulasyon.cs, uygulama penceresi açmadan 120 senaryoda hareket ve ısırıkları sınar. Aşağıdaki komutu CrimsonEye klasöründe kullan. Çıkan Sinama.exe dosyasını komut satırından çalıştır. Gerçek tarayıcılar ve masaüstü katmanları için Windows üzerinde ayrıca canlı deneme gerekir.
+
+"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:exe /platform:x64 /r:System.Drawing.dll /r:System.Core.dll /out:Sinama.exe Kaynak\Test\Simulasyon.cs Kaynak\Swarm.cs Kaynak\Interaction.cs Kaynak\Fracture.cs Kaynak\Feast.cs Kaynak\Rift.cs
