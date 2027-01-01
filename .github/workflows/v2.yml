@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - name: Compile exe
@@ -14,19 +15,15 @@ jobs:
         run: |
           "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs
       - name: Screenshots
-        shell: pwsh
+        timeout-minutes: 4
         working-directory: v2
         run: |
-          $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-          $url = "file:///" + ((Resolve-Path Goz\CrimsonEye.html).Path -replace '\\','/')
-          foreach ($b in 1500,4000,7000) {
-            & $chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1400,850 --virtual-time-budget=$b --screenshot="$PWD\shot_$b.png" $url 2>&1 | Out-Null
-            Start-Sleep -Seconds 2
-          }
-          Get-ChildItem *.png
+          pip install playwright
+          python -m playwright install chromium
+          python shot.py
       - uses: actions/upload-artifact@v4
         with:
           name: CrimsonEye-v2
           path: |
             v2/CrimsonEye.exe
-            v2/shot_*.png
+            v2/s*.png
