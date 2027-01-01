@@ -20,8 +20,9 @@ jobs:
         run: |
           pip install playwright
           python -m playwright install chromium
-          python shot.py
-      - uses: actions/upload-artifact@v4
+          $env:PYTHONIOENCODING="utf-8"; python shot.py
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: CrimsonEye-v2
           path: |
