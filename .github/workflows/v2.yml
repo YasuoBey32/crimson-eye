@@ -13,7 +13,7 @@ jobs:
         shell: cmd
         working-directory: v2
         run: |
-          "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs
+          "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /lib:"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs Kaynak\Overlay.cs
       - name: Screenshots
         timeout-minutes: 4
         working-directory: v2
@@ -21,6 +21,11 @@ jobs:
           pip install playwright
           python -m playwright install chromium
           $env:PYTHONIOENCODING="utf-8"; python shot.py
+      - name: Desktop test
+        timeout-minutes: 3
+        shell: pwsh
+        working-directory: v2
+        run: ./desk.ps1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -28,3 +33,4 @@ jobs:
           path: |
             v2/CrimsonEye.exe
             v2/s*.png
+            v2/desk*.png

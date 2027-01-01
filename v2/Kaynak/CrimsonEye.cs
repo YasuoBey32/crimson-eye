@@ -9,8 +9,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Crimson Eye")]
 [assembly: AssemblyProduct("Crimson Eye")]
 [assembly: AssemblyDescription("İşaret parmağı takibi ve hareketli ASCII göz")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 namespace CrimsonEye {
   sealed class EyeForm : Form {
     const string Host = "crimsoneye.example";
@@ -19,6 +19,8 @@ namespace CrimsonEye {
     readonly Timer cursorTimer = new Timer();
     Point lastCursor = new Point(int.MinValue, int.MinValue);
     Size lastSize;
+    int lastDesk = -1;
+    SpiderOverlay overlay;
     bool full;
     FormWindowState oldState;
     Rectangle oldBounds;
@@ -65,11 +67,26 @@ namespace CrimsonEye {
         core.NewWindowRequested += (s,e)=>{e.Handled=true;};
         core.ContainsFullScreenElementChanged += (s,e)=>SetFull(core.ContainsFullScreenElement);
         core.PermissionRequested += Ask;
+        core.WebMessageReceived += OnPageMessage;
+        overlay = new SpiderOverlay();
+        FormClosed += delegate { try { overlay.Close(); } catch(Exception) {} };
         core.Navigate(StartPage);
         // Global cursor feed: the eye follows the mouse even outside this window.
         cursorTimer.Interval = 15;
         cursorTimer.Tick += delegate { SendCursor(); };
         cursorTimer.Start();
+        if(Environment.GetEnvironmentVariable("CRIMSON_TEST")=="1"){
+          var tt = new Timer(); tt.Interval = 4000;
+          tt.Tick += delegate {
+            tt.Stop();
+            var sz = view.ClientSize; var r = view.RectangleToScreen(new Rectangle(Point.Empty, sz));
+            overlay.Tear(new Point(r.Right, r.Top + r.Height/2), 1, 0, sz.Height*.07);
+            overlay.Arrive(new Point(r.Right, r.Top + r.Height/2), 1, 0, sz.Height*.078, true);
+            overlay.Arrive(new Point(r.Left, r.Top + r.Height/3), -1, 0, sz.Height*.035, false);
+            overlay.Arrive(new Point(r.Left + r.Width/2, r.Bottom), 0, 1, sz.Height*.04, false);
+          };
+          tt.Start();
+        }
         view.Focus();
       }catch(Exception ex) {
         if(IsDisposed)return;
@@ -82,13 +99,34 @@ namespace CrimsonEye {
         if(view.CoreWebView2==null || WindowState==FormWindowState.Minimized) return;
         Point p = view.PointToClient(Cursor.Position);
         Size sz = view.ClientSize;
-        if(p==lastCursor && sz==lastSize) return;
-        lastCursor=p; lastSize=sz;
+        int desk = overlay==null ? 0 : overlay.Count;
+        if(p==lastCursor && sz==lastSize && desk==lastDesk) return;
+        lastCursor=p; lastSize=sz; lastDesk=desk;
         if(sz.Width<2 || sz.Height<2) return;
         var ci = System.Globalization.CultureInfo.InvariantCulture;
         string json = "{\"cursor\":1,\"x\":" + ((double)p.X/sz.Width).ToString("0.#####",ci) +
-                      ",\"y\":" + ((double)p.Y/sz.Height).ToString("0.#####",ci) + "}";
+                      ",\"y\":" + ((double)p.Y/sz.Height).ToString("0.#####",ci) + ",\"desk\":" + desk + "}";
         view.CoreWebView2.PostWebMessageAsJson(json);
+      } catch(Exception) {}
+    }
+    // Sayfadan gelen mesajlar: örümcek pencereyi yırtıyor / kaçtı / ayarlar.
+    void OnPageMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e){
+      string m = null;
+      try { m = e.TryGetWebMessageAsString(); } catch(Exception) { return; }
+      if(String.IsNullOrEmpty(m) || overlay==null) return;
+      try {
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        string[] a = m.Split('|');
+        Size sz = view.ClientSize;
+        if((a[0]=="tear" || a[0]=="breach") && a.Length>=7){
+          double nx=double.Parse(a[1],ci), ny=double.Parse(a[2],ci), dx=double.Parse(a[3],ci), dy=double.Parse(a[4],ci), size=double.Parse(a[5],ci)*sz.Height;
+          Point sp = view.PointToScreen(new Point((int)(nx*sz.Width),(int)(ny*sz.Height)));
+          if(a[0]=="tear") overlay.Tear(sp,dx,dy,size);
+          else overlay.Arrive(sp,dx,dy,size,a[6]=="1");
+        } else if(a[0]=="clear") overlay.Clear();
+        else if(a[0]=="grab" && a.Length>1) overlay.Grab = a[1]=="1";
+        else if(a[0]=="spiders" && a.Length>1 && a[1]=="0") overlay.Clear();
+        else if(a[0]=="accent" && a.Length>1) overlay.Accent = ColorTranslator.FromHtml(a[1]);
       } catch(Exception) {}
     }
     void Ask(object sender,CoreWebView2PermissionRequestedEventArgs e){

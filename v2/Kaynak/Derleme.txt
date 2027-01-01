@@ -4,4 +4,4 @@ CrimsonEye.cs, Windows Forms ve Microsoft WebView2 ile çalışan pencerenin kay
 
 Kendi bilgisayarında yeniden derlemek istersen, Windows'ta .NET Framework 4.8 yüklüyken CrimsonEye klasöründen Komut İstemi'nde aşağıdaki komutu çalıştır. Hazır uygulamayı kullanmak için bu adıma gerek yok.
 
-"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs
+"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /lib:"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs Kaynak\Overlay.cs
