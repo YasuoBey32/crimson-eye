@@ -1,0 +1,37 @@
+﻿CRIMSON EYE
+Kamera ile parmak takibi · Windows 10 ve 11 · x64
+
+BAŞLARKEN
+1. ZIP dosyasına sağ tıkla ve “Tümünü ayıkla”yı seç. Klasördeki dosyaları bir arada tut.
+2. CrimsonEye.exe dosyasını aç. Göz otomatik hareket eder.
+3. “Kamerayı aç”a tıkla ve kamera iznini onayla.
+4. Avucunu kameraya çevir. Elinin tamamı görünürken işaret parmağını uzat. Önizlemedeki küçük halka parmağının ucunu gösterir.
+
+İşaret parmağınla başparmağının uçlarını birleştirip tut. Göz bebeği dikey bir yarığa dönüşür. Parmaklarını ayırdığında seçtiğin biçime döner. Döngü modunda bu efekt videodaki gibi kendiliğinden de görünür. Sadece sen tetiklemek istersen Ayarlar'dan Normal'i seç.
+
+Elini kadrajdan çıkardığında göz yeniden kendi kendine hareket eder. Kamera kapalıyken fareyi hareket ettirerek gözü yönlendirebilirsin. Göze tıklarsan göz kırpar.
+
+KISAYOLLAR
+K         Kamerayı aç veya kapat
+V         Küçük kamera önizlemesini gizle veya göster
+F         Tam ekranı aç veya kapat
+H         Arayüzü gizle veya göster
+A / F1    Ayarları aç veya kapat
+1–5       Gözü renklendir
+B         Göz kırp
+Boşluk    Basılı tuttuğun sürece dikey yarık
+Esc       Menüden veya tam ekrandan çık
+
+Ayna modu, elini kendi sağına götürdüğünde gözün de ekranda sağa bakmasını sağlar. Ters yönde hareket ediyorsa Ayna modunu değiştir. Hareket küçükse takip hassasiyetini artır. Animasyon yavaşsa karakter yoğunluğunu azalt veya pencereyi küçült.
+
+KAMERA VE GİZLİLİK
+Kamera başlangıçta kapalıdır. Uygulama görüntüleri yalnızca cihazda işler. Görüntüleri kaydetmez, internete göndermez ve mikrofonu açmaz. Görsel tercihlerin bilgisayarında saklanır. V ve H görüntüyü gizlerken takip sürer. Kamerayı kapatmak için K tuşuna bas. Pencereyi simge durumuna küçültmek de kamerayı kapatır.
+
+SORUN ÇÖZME
+• Windows sürümü .NET Framework 4.8 ve güncel Microsoft Edge WebView2 Runtime ile kullanılmak üzere hazırlandı. El takibi için WebGL ve WebAssembly desteği gerekir. Model pakete dahildir. Python veya ek bir el takibi yazılımı kurmana gerek yok.
+• Uygulama dijital imzalı değildir. EXE'yi çalıştırmadan kullanmak istersen Goz klasöründeki CrimsonEye.html dosyasını güncel Microsoft Edge veya Chrome ile açabilirsin.
+• Kamera izni reddedilirse Windows Ayarları'nda “Kamera gizlilik ayarları”nı ara. Kamera erişimini ve masaüstü uygulamalarının erişimini kontrol et. Kamerayı kullanan başka bir uygulama varsa kapat. Kamerayı tekrar aç.
+• Birden fazla kamera varsa izin verdikten sonra ayarlardan kamera seçebilirsin. Elin iyi aydınlatılmış olsun. Çok yakından göstermek takibi zorlaştırabilir.
+• El takibi yüklenemezse Edge ve WebView2'yi güncelle, grafik hızlandırmasının açık olduğunu kontrol et. Çizim ve fareyle takip kamera olmadan da çalışır.
+
+Kaynak klasöründe Windows penceresinin kodu ve yeniden derleme bilgisi var. Görüntüyü üreten ve el takibini yapan kod Goz klasöründeki HTML dosyasının içindedir.

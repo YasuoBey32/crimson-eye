@@ -1,0 +1,32 @@
+name: build-v2
+on:
+  push:
+    paths: ['v2/**', '.github/workflows/v2.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile exe
+        shell: cmd
+        working-directory: v2
+        run: |
+          "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs
+      - name: Screenshots
+        shell: pwsh
+        working-directory: v2
+        run: |
+          $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+          $url = "file:///" + ((Resolve-Path Goz\CrimsonEye.html).Path -replace '\\','/')
+          foreach ($b in 2500,6000,9500) {
+            & $chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1400,850 --virtual-time-budget=$b --screenshot="$PWD\shot_$b.png" $url 2>&1 | Out-Null
+            Start-Sleep -Seconds 2
+          }
+          Get-ChildItem *.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrimsonEye-v2
+          path: |
+            v2/CrimsonEye.exe
+            v2/shot_*.png

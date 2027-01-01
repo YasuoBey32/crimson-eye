@@ -1,0 +1,7 @@
+﻿Crimson Eye · Windows x64
+
+CrimsonEye.cs, Windows Forms ve Microsoft WebView2 ile çalışan pencerenin kaynak kodudur. Goz klasöründeki CrimsonEye.html ise görseli, takibi, el modelini ve tüm çalışma dosyalarını tek dosyada tutar. HTML içindeki uygulama kodu düz metin olarak okunabilir.
+
+Kendi bilgisayarında yeniden derlemek istersen, Windows'ta .NET Framework 4.8 yüklüyken CrimsonEye klasöründen Komut İstemi'nde aşağıdaki komutu çalıştır. Hazır uygulamayı kullanmak için bu adıma gerek yok.
+
+"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs
