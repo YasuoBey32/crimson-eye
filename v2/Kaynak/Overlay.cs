@@ -190,9 +190,13 @@ namespace CrimsonEye {
         }
       }
     }
+    static IntPtr SelfH;
+    protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); SelfH = Handle; }
     static bool DesktopVisible(Point p) {
-      var sb = new System.Text.StringBuilder(64); GetClassName(WindowFromPoint(p), sb, 64);
-      return sb.ToString() == "SysListView32";
+      IntPtr h = WindowFromPoint(p); if (h == SelfH) return true;
+      var sb = new System.Text.StringBuilder(64); GetClassName(h, sb, 64);
+      string c = sb.ToString();
+      return c == "SysListView32" || c == "SHELLDLL_DefView" || c == "WorkerW" || c == "Progman";
     }
     bool Snap(DeskIcon ic) {
       try {
@@ -249,7 +253,7 @@ namespace CrimsonEye {
           }
           if (s.Cool <= 0) {
             double roll = rnd.NextDouble();
-            if (roll < .4 && PickFood(s)) { s.State = "food"; s.Timer = 14; }
+            if (roll < .6 && PickFood(s)) { s.State = "food"; s.Timer = 14; }
             else if (roll < .65 && holes.Count < 12) {
               s.State = "chew"; s.Timer = 10;
               s.Tx = vs.X + vs.Width * (.1 + .8 * rnd.NextDouble()); s.Ty = vs.Y + vs.Height * (.1 + .8 * rnd.NextDouble());
@@ -545,7 +549,7 @@ namespace CrimsonEye {
       double dx = b.X - a.X, dy = b.Y - a.Y, L = Math.Sqrt(dx * dx + dy * dy); if (L < .01) return;
       double px = -dy / L, py = dx / L, ux = dx / L, uy = dy / L;
       var poly = new[] { new PointF((float)(a.X + px * w0), (float)(a.Y + py * w0)), new PointF((float)(b.X + px * w1), (float)(b.Y + py * w1)), new PointF((float)(b.X - px * w1), (float)(b.Y - py * w1)), new PointF((float)(a.X - px * w0), (float)(a.Y - py * w0)) };
-      using (var br = new SolidBrush(Color.FromArgb(255, 6, 2, 3))) g.FillPolygon(br, poly);
+      using (var br = new SolidBrush(Color.FromArgb(255, 58, 5, 8))) g.FillPolygon(br, poly);
       int N = w0 > S * .03 ? 3 : 0;
       using (var hair = new Pen(Color.FromArgb(255, 42, 15, 19), (float)Math.Max(1, S * .016))) {
         for (int k = 1; k < N; k++) {
@@ -554,14 +558,15 @@ namespace CrimsonEye {
           g.DrawLine(hair, (float)hx, (float)hy, (float)(hx + (px * side * .8 + ux * .6) * len), (float)(hy + (py * side * .8 + uy * .6) * len));
         }
       }
-      using (var rim = new Pen(Color.FromArgb(150, Accent), (float)Math.Max(1, S * .02))) g.DrawLine(rim, poly[0], poly[1]);
+      using (var glo = new Pen(Color.FromArgb(70, Accent), (float)Math.Max(3, S * .09))) g.DrawLine(glo, a, b);
+      using (var rim = new Pen(Color.FromArgb(255, Accent), (float)Math.Max(1, S * .02))) g.DrawLine(rim, a, b);
     }
     void Blob(float cx, float cy, double rx, double ry, Spider s, int seed) {
       var st = g.Save(); g.TranslateTransform(cx, cy); g.RotateTransform((float)(s.H * 57.2958));
       using (var path = new GraphicsPath()) {
         path.AddEllipse((float)-rx, (float)-ry, (float)(rx * 2), (float)(ry * 2));
         using (var pg = new PathGradientBrush(path)) {
-          pg.CenterPoint = new PointF((float)(-rx * .25), (float)(-ry * .25)); pg.CenterColor = Color.FromArgb(255, 42, 7, 9);
+          pg.CenterPoint = new PointF((float)(-rx * .25), (float)(-ry * .25)); pg.CenterColor = Color.FromArgb(255, 255, 59, 36);
           pg.SurroundColors = new[] { Color.FromArgb(255, 4, 1, 2) }; g.FillPath(pg, path);
         }
       }
@@ -614,15 +619,23 @@ namespace CrimsonEye {
         using (var pen = new Pen(Color.FromArgb(220, 255, 217, 192), (float)Math.Max(1, S * .03))) g.DrawLine(pen, Pt(s, 1.36, side * (.1 + open * .7)), tip);
       }
       bool shut = s.BlinkT < 0;
-      double[,] eyes = { { .82, .12, .13 }, { .82, -.12, .13 }, { .7, .3, .08 }, { .7, -.3, .08 }, { .58, .16, .07 }, { .58, -.16, .07 }, { .62, .42, .06 }, { .62, -.42, .06 } };
-      for (int k = 0; k < 8; k++) {
-        var q = Pt(s, eyes[k, 0], eyes[k, 1]); float rr = (float)(S * eyes[k, 2] * (1 + .25 * s.Fang));
-        Glow(q, rr * 4.5f, Accent, shut ? 30 : (int)(170 + 80 * Math.Sin(t * 6 + k + s.Seed)));
-        using (var br = new SolidBrush(shut ? Color.FromArgb(255, 26, 5, 6) : Color.FromArgb(255, 58, 2, 4))) g.FillEllipse(br, q.X - rr, q.Y - rr, rr * 2, rr * 2);
-        if (!shut) {
-          using (var br = new SolidBrush(Color.FromArgb(255, 255, 42, 26))) g.FillEllipse(br, q.X - rr * .7f, q.Y - rr * .7f, rr * 1.4f, rr * 1.4f);
-          using (var br = new SolidBrush(Color.FromArgb(255, 255, 244, 234))) g.FillEllipse(br, q.X - rr * .58f, q.Y - rr * .58f, rr * .56f, rr * .56f);
+      for (int side = -1; side <= 1; side += 2) {
+        var q = Pt(s, .8, side * .15); float L = (float)(S * (.2 + .05 * s.Fang)), Wd = shut ? (float)(S * .01) : (float)(S * (.055 + .02 * s.Fang));
+        var st2 = g.Save(); g.TranslateTransform(q.X, q.Y); g.RotateTransform((float)((s.H + side * .5) * 57.2958));
+        Glow(PointF.Empty, L * 1.6f, Accent, shut ? 30 : 200);
+        using (var gp = new GraphicsPath()) {
+          gp.AddBezier(-L, 0, -L * .3f, -Wd * 2, L * .3f, -Wd * 2, L, 0); gp.AddBezier(L, 0, L * .3f, Wd * 2, -L * .3f, Wd * 2, -L, 0);
+          using (var br = new SolidBrush(Color.FromArgb(255, 255, 26, 10))) g.FillPath(br, gp);
         }
+        using (var br = new SolidBrush(Color.FromArgb(255, 255, 230, 208))) g.FillEllipse(br, L * .15f - L * .28f, -Wd * .55f, L * .56f, Wd * 1.1f);
+        using (var br = new SolidBrush(Color.Black)) g.FillRectangle(br, L * .1f, -Wd * .9f, L * .08f, Wd * 1.8f);
+        g.Restore(st2);
+      }
+      double[,] eyes = { { .66, .3, .05 }, { .66, -.3, .05 }, { .56, .18, .04 }, { .56, -.18, .04 } };
+      for (int k = 0; k < 4; k++) {
+        var q = Pt(s, eyes[k, 0], eyes[k, 1]); float rr = (float)(S * eyes[k, 2]);
+        Glow(q, rr * 2.2f, Accent, shut ? 30 : 160);
+        using (var br = new SolidBrush(Color.FromArgb(255, 255, 42, 26))) g.FillEllipse(br, q.X - rr, q.Y - rr, rr * 2, rr * 2);
       }
       g.Restore(st);
     }

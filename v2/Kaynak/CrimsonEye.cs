@@ -84,11 +84,7 @@ namespace CrimsonEye {
           var tt = new Timer(); tt.Interval = 4000;
           tt.Tick += delegate {
             tt.Stop();
-            var sz = view.ClientSize; var r = view.RectangleToScreen(new Rectangle(Point.Empty, sz));
-            overlay.Tear(new Point(r.Right, r.Top + r.Height/2), 1, 0, sz.Height*.07);
-            overlay.Arrive(new Point(r.Right, r.Top + r.Height/2), 1, 0, sz.Height*.078, true);
-            overlay.Arrive(new Point(r.Left, r.Top + r.Height/3), -1, 0, sz.Height*.035, false);
-            overlay.Arrive(new Point(r.Left + r.Width/2, r.Bottom), 0, 1, sz.Height*.04, false);
+            view.CoreWebView2.ExecuteScriptAsync("window.__fastBreach=1");
           };
           tt.Start();
         }

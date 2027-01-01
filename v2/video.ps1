@@ -12,10 +12,10 @@ Start-Sleep -Seconds 2
 $env:CRIMSON_TEST="1"
 $p = Start-Process -FilePath ".\CrimsonEye.exe" -PassThru
 Start-Sleep -Seconds 2
-$rec = Start-Process -FilePath "ffmpeg" -ArgumentList "-y -f gdigrab -framerate 30 -draw_mouse 1 -t 42 -i desktop -vf scale=trunc(iw/2)*2:trunc(ih/2)*2 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p raw.mp4" -PassThru -WindowStyle Hidden
+$rec = Start-Process -FilePath "ffmpeg" -ArgumentList "-y -f gdigrab -framerate 30 -draw_mouse 1 -t 50 -i desktop -vf scale=trunc(iw/2)*2:trunc(ih/2)*2 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p raw.mp4" -PassThru -WindowStyle Hidden
 $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $t0 = Get-Date
-while(((Get-Date)-$t0).TotalSeconds -lt 40){
+while(((Get-Date)-$t0).TotalSeconds -lt 48){
   $s=((Get-Date)-$t0).TotalSeconds
   $x=[int]($b.Width*(0.5+0.42*[Math]::Sin($s*0.55)))
   $y=[int]($b.Height*(0.5+0.38*[Math]::Sin($s*0.83+1)))
