@@ -1,0 +1,30 @@
+name: record-video
+on:
+  push:
+    paths: ['.github/workflows/video.yml','v2/video.ps1']
+  workflow_dispatch:
+jobs:
+  rec:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile exe
+        shell: cmd
+        working-directory: v2
+        run: |
+          "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /lib:"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:UIAutomationClient.dll /r:UIAutomationTypes.dll /r:WindowsBase.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Kaynak\icon.ico /out:CrimsonEye.exe Kaynak\CrimsonEye.cs Kaynak\Overlay.cs
+      - name: ffmpeg
+        run: choco install ffmpeg -y --no-progress
+      - name: Record
+        timeout-minutes: 5
+        shell: powershell
+        working-directory: v2
+        run: |
+          $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + $env:Path
+          ./video.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: v2/raw.mp4
