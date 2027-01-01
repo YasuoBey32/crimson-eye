@@ -19,7 +19,7 @@ jobs:
         run: |
           $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
           $url = "file:///" + ((Resolve-Path Goz\CrimsonEye.html).Path -replace '\\','/')
-          foreach ($b in 2500,6000,9500) {
+          foreach ($b in 1500,4000,7000) {
             & $chrome --headless=new --disable-gpu --hide-scrollbars --window-size=1400,850 --virtual-time-budget=$b --screenshot="$PWD\shot_$b.png" $url 2>&1 | Out-Null
             Start-Sleep -Seconds 2
           }

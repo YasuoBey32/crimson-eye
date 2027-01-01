@@ -729,6 +729,12 @@ function SpiderSwarm(onLunge) {
     W=w;H=h;spiders.length=0;
     spiders.push(make(h*.058,true));
     for(let k=0;k<4;k++)spiders.push(make(h*(.018+.014*random()),false));
+    // İlk açılışta ekranda belirirler: köşelerde ve kenarlarda, gözün etrafında.
+    const spots=[[.8,.78],[.12,.2],[.88,.22],[.18,.82],[.5,.9]];
+    spiders.forEach((s,k)=>{
+      s.x=w*spots[k][0];s.y=h*spots[k][1];s.h=random()*TAU;
+      s.legs.forEach(l=>{const p=ideal(s,l.side,l.i,0);l.fx=l.ox=l.nx=p[0];l.fy=l.oy=l.ny=p[1]});
+    });
     ready=true;
   }
   function think(s,dt,o){
